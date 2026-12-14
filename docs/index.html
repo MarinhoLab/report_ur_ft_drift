@@ -2,14 +2,14 @@
 <!--
   Built from the Academic Project Page Template
   (https://github.com/eliahuhorwitz/Academic-project-page-template, adopted from the Nerfies project page),
-  CC BY-SA 4.0. This page (docs/) is therefore CC BY-SA 4.0; the code of sas_ur_ft_drift is LGPL v3 or later.
+  CC BY-SA 4.0. This page (docs/) is therefore CC BY-SA 4.0; the code of report_ur_ft_drift is LGPL v3 or later.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thermal drift of the UR e-Series flange force/torque sensor at rest</title>
-  <meta name="description" content="Measurements of the UR3e flange force/torque sensor at rest during two 90-minute cold starts: force against tool-flange temperature, model selection, and comparison of the raw reading between sessions.">
+  <meta name="description" content="Measurements of the UR3e flange force/torque sensor at rest during two 90-minute cold starts: force against tool-flange temperature, model selection, and comparison of the raw reading between trials.">
   <meta name="author" content="Murilo M. Marinho">
   <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
   <link rel="stylesheet" href="static/css/bulma.min.css">
@@ -84,14 +84,14 @@
           <h2 class="title is-3">Abstract</h2>
           <div class="content has-text-justified">
             <p>
-              A UR3e was recorded at rest in two 90-min sessions on one day, each started after the robot had been
+              A UR3e was recorded at rest in two 90-min trials on one day, T1 and T2,, each started after the robot had been
               powered off: the compensated wrench, the raw sensor reading, and the tool-flange and joint temperatures.
-              In the first session the tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C and the compensated
+              In T1 the tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C and the compensated
               z-axis force reached +84.3&nbsp;N relative to the zero; its change per &deg;C decreased from 5.95 to
               4.23&nbsp;N/&deg;C. A quadratic in temperature had the lowest blocked 5-fold cross-validation error over
-              temperature bands, 0.28&nbsp;N rms. Between the two sessions, at equal tool-flange temperature over
+              temperature bands, 0.28&nbsp;N rms. Between the two trials, at equal tool-flange temperature over
               16.0&ndash;31.0&nbsp;&deg;C, the raw x- and y-axis forces differed by at most 0.19 and 0.42, and the raw
-              z-axis force by up to 3.40. Excluding the first 5&nbsp;min of each session, the z-axis difference was
+              z-axis force by up to 3.40. Excluding the first 5&nbsp;min of each trial, the z-axis difference was
               1.72&ndash;3.40, and within &plusmn;1.63 after subtracting its value at 18&nbsp;&deg;C.
             </p>
           </div>
@@ -100,12 +100,43 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="replicate">
     <div class="container is-max-desktop content">
-      <h2 class="title is-3">1. Setup</h2>
+      <h2 class="title is-3">1. To replicate</h2>
+      <div class="notification is-danger is-light">
+        <strong>A person must be at the robot for the whole trial</strong>, with the emergency stop within reach.
+        No motion is commanded, but the arm is powered with the brakes released for 90&nbsp;min.
+      </div>
+      <div class="notification is-warning is-light">
+        <strong>Robot state before starting:</strong>
+        <ul>
+          <li>powered off, with the control box shut down, for 3&nbsp;h or more before the trial;</li>
+          <li>then powered on from the pendant, brakes released, no program running;</li>
+          <li>tool at rest and not in contact with anything; the tool cable not touching anything that moves;</li>
+          <li>between trials to be compared: same tool, same payload setting, same pose, nothing changed;</li>
+          <li>no other program or driver connected to the robot.</li>
+        </ul>
+      </div>
+      <p>
+        Requirements: UR e-Series with URControl &ge;&nbsp;5.9 set up for external control, Docker with compose v2,
+        and the <code>murilomarinho/sas:jazzy</code> image. In the repository folder:
+      </p>
+      <pre><code>ROBOT_IP=192.168.0.5 ./replicate.sh</code></pre>
+      <p>
+        The command starts the driver, waits for the connection, asks for confirmation, records 90&nbsp;min, analyses the
+        trial and stops all containers. The robot address is stored in <code>.env</code> on the first run; later runs
+        need only <code>./replicate.sh</code>. Results are written to <code>data/</code>. The figures on this page are
+        produced by <code>docs/make_figures.py</code> from two trial folders.
+      </p>
+    </div>
+  </section>
+
+  <section class="section hero is-light">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">2. Setup</h2>
       <p>
         UR3e, PolyScope/URControl 5.21, powered, brakes released, no program running, tool not in contact. No motion
-        was commanded during a session. Signals were read with <code>sas_robot_driver_ur</code> over RTDE:
+        was commanded during a trial. Signals were read with <code>sas_robot_driver_ur</code> over RTDE:
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
@@ -120,26 +151,26 @@
       </div>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>session</th><th>start</th><th>powered off before</th><th>tool flange at start (&deg;C)</th><th>joints at start (&deg;C)</th><th>room (&deg;C)</th><th>duration</th></tr></thead>
+          <thead><tr><th>trial</th><th>powered off before</th><th>tool flange at start (&deg;C)</th><th>joints at start (&deg;C)</th><th>room (&deg;C)</th><th>duration</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td>09:08</td><td>overnight</td><td>15.06</td><td>14.0&ndash;16.25</td><td>&ndash;</td><td>90.0&nbsp;min</td></tr>
-            <tr><td>2</td><td>14:21</td><td>3&nbsp;h&nbsp;40&nbsp;min</td><td>16.00</td><td>14.75&ndash;16.5</td><td>15.0</td><td>90.0&nbsp;min</td></tr>
+            <tr><td>T1</td><td>overnight</td><td>15.06</td><td>14.0&ndash;16.25</td><td>&ndash;</td><td>90.0&nbsp;min</td></tr>
+            <tr><td>T2</td><td>3&nbsp;h&nbsp;40&nbsp;min</td><td>16.00</td><td>14.75&ndash;16.5</td><td>15.0</td><td>90.0&nbsp;min</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        Sessions are compared on the raw reading, which the zero does not change. On both sessions the change in
+        Trials are compared on the raw reading, which the zero does not change. On both trials the change in
         compensated F<sub>z</sub> per change in raw F<sub>z</sub> was &minus;1.00 (r&nbsp;=&nbsp;&minus;1.00).
       </p>
     </div>
   </section>
 
-  <section class="section hero is-light">
+  <section class="section">
     <div class="container is-max-desktop content">
-      <h2 class="title is-3">2. Force and temperature, session 1</h2>
+      <h2 class="title is-3">3. Force and temperature, T1</h2>
       <figure class="fig">
-        <img src="static/figures/fig1_temperatures.png" alt="Tool-flange and joint temperatures over session 1" loading="lazy">
-        <figcaption>Tool-flange and joint temperatures, session 1 (30&nbsp;s trailing mean).</figcaption>
+        <img src="static/figures/fig1_temperatures.png" alt="Tool-flange and joint temperatures over T1" loading="lazy">
+        <figcaption>Tool-flange and joint temperatures, T1 (30&nbsp;s trailing mean).</figcaption>
       </figure>
       <p>
         After 90&nbsp;min the compensated wrench relative to the zero was F<sub>x</sub> &minus;7.90, F<sub>y</sub>
@@ -171,12 +202,12 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section hero is-light">
     <div class="container is-max-desktop content">
-      <h2 class="title is-3">3. Model selection</h2>
+      <h2 class="title is-3">4. Model selection</h2>
       <p>
         Linear, first-order-lag, exponential, quadratic and cubic models of the wrench against the tool-flange
-        temperature were fitted to session 1. They were compared by blocked 5-fold cross-validation: the
+        temperature were fitted to T1. They were compared by blocked 5-fold cross-validation: the
         temperature range was divided into five bands of equal width (3.2&nbsp;&deg;C), and each band was predicted by
         the model fitted to the other four. The model with the lowest F<sub>z</sub> rms error was selected, or a model
         with fewer parameters within 10&nbsp;% of it.
@@ -207,21 +238,21 @@
     </div>
   </section>
 
-  <section class="section hero is-light">
+  <section class="section">
     <div class="container is-max-desktop content">
-      <h2 class="title is-3">4. Comparison of the two sessions</h2>
+      <h2 class="title is-3">5. Comparison of the two trials</h2>
       <p>
-        The raw reading of session 2 minus that of session 1 was computed in 0.25&nbsp;&deg;C bands of tool-flange
-        temperature (median of each session per band) over the common range 16.0&ndash;31.0&nbsp;&deg;C, 60 bands.
+        The raw reading of T2 minus that of T1 was computed in 0.25&nbsp;&deg;C bands of tool-flange
+        temperature (median of each trial per band) over the common range 16.0&ndash;31.0&nbsp;&deg;C, 60 bands.
       </p>
       <figure class="fig">
-        <img src="static/figures/fig4_sessions.png" alt="Raw Fz of both sessions against temperature, and their difference" loading="lazy">
-        <figcaption>Left: raw F<sub>z</sub> against tool-flange temperature. Right: session 2 minus session 1 per band;
+        <img src="static/figures/fig4_trials.png" alt="Raw Fz of both trials against temperature, and their difference" loading="lazy">
+        <figcaption>Left: raw F<sub>z</sub> against tool-flange temperature. Right: T2 minus T1 per band;
           shaded &plusmn;2&nbsp;N.</figcaption>
       </figure>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>axis</th><th>median</th><th>max |&Delta;|</th><th>slope per &deg;C, session 1 / 2</th></tr></thead>
+          <thead><tr><th>axis</th><th>median</th><th>max |&Delta;|</th><th>slope per &deg;C, T1 / T2</th></tr></thead>
           <tbody>
             <tr><td>F<sub>x</sub></td><td>&minus;0.03</td><td>0.19</td><td>+0.359 / +0.364</td></tr>
             <tr><td>F<sub>y</sub></td><td>+0.20</td><td>0.42</td><td>&minus;0.382 / &minus;0.351</td></tr>
@@ -231,7 +262,7 @@
         </table>
       </div>
       <p>
-        Between 16 and 18&nbsp;&deg;C, which is the first 5&nbsp;min of session 2, the F<sub>z</sub> difference went from
+        Between 16 and 18&nbsp;&deg;C, which is the first 5&nbsp;min of T2, the F<sub>z</sub> difference went from
         &minus;2.2 to +1.7. From 18 to 31&nbsp;&deg;C it was between 1.72 and 3.40, with a linear trend of 0.126 per &deg;C.
       </p>
       <div class="table-scroll">
@@ -244,42 +275,17 @@
           </tbody>
         </table>
       </div>
-      <p>Raw F<sub>z</sub>, session 2 minus session 1, in N.</p>
+      <p>Raw F<sub>z</sub>, T2 minus T1, in N.</p>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section hero is-light">
     <div class="container is-max-desktop content">
-      <h2 class="title is-3">5. Limitations</h2>
+      <h2 class="title is-3">6. Limitations</h2>
       <ul>
-        <li>One robot, one day, two sessions.</li>
-        <li>Session 2 started 0.94&nbsp;&deg;C warmer at the tool flange and 0.25&ndash;0.75&nbsp;&deg;C warmer at the
-          joints than session 1.</li>
-        <li>Raw F<sub>x</sub> and F<sub>y</sub> are in the sensor frame; their scale relative to newtons was not
-          measured.</li>
-        <li>Room temperature was recorded for session 2 only.</li>
-        <li>No cool-down was recorded.</li>
-        <li>The UR3e specification lists force precision &plusmn;2.0&nbsp;N, accuracy &plusmn;3.5&nbsp;N and range
-          &plusmn;30&nbsp;N; no thermal drift figure was found in UR's public documentation.</li>
+        <li>One robot.</li>
+        <li>Two trials.</li>
       </ul>
-    </div>
-  </section>
-
-  <section class="section hero is-light" id="reproduce">
-    <div class="container is-max-desktop content">
-      <h2 class="title is-3">6. Reproduction</h2>
-      <p>
-        Requirements: UR e-Series, URControl &ge;&nbsp;5.9, Docker with compose v2, and the
-        <code>murilomarinho/sas:jazzy</code> image.
-      </p>
-      <pre><code>cp .env.example .env
-docker compose up -d ur_driver
-docker compose run --rm recorder
-docker compose run --rm analysis
-docker compose down</code></pre>
-      <p>
-        The figures on this page are produced by <code>docs/make_figures.py</code> from the two session folders.
-      </p>
     </div>
   </section>
 
@@ -297,7 +303,7 @@ docker compose down</code></pre>
   title        = {Thermal drift of the {UR} e-Series flange force/torque sensor at rest},
   year         = {2026},
   month        = dec,
-  howpublished = {sas\_ur\_ft\_drift}
+  howpublished = {report\_ur\_ft\_drift}
 }</code></pre>
     </div>
   </section>
@@ -313,7 +319,7 @@ docker compose down</code></pre>
             This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>
             which was adopted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> project page.
             This website is licensed under a <a rel="license noopener" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
-            Commons Attribution-ShareAlike 4.0 International License</a>. The code of sas_ur_ft_drift is licensed under
+            Commons Attribution-ShareAlike 4.0 International License</a>. The code of report_ur_ft_drift is licensed under
             the GNU Lesser General Public License v3 or later.
           </p>
         </div>

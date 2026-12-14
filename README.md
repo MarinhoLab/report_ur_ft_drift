@@ -1,4 +1,4 @@
-# sas_ur_ft_drift - thermal drift of a UR e-Series flange F/T sensor
+# report_ur_ft_drift - thermal drift of a UR e-Series flange F/T sensor
 
 Measures how the built-in force/torque sensor of a UR e-Series arm drifts with
 temperature while the arm stands still, and whether the raw sensor reading is
@@ -61,7 +61,7 @@ cp .env.example .env        # ROBOT_IP, HOST_UID/HOST_GID (id -u, id -g), DATA_D
    Then shut the robot down completely (the control box, not just the arm) if
    another cold session follows.
 
-Run several sessions, for example a morning and an afternoon on several days. The
+Run several trials (T1, T2, ...), each from a cold arm, over several days. The
 day's **first** session fits the force-against-temperature calibration. Every later
 session is compared with it at the same flange temperatures.
 
@@ -109,7 +109,7 @@ campaign/
 | `DATA_DIR` | `./data` | |
 | `MINUTES`, `RATE_HZ` | 90, 20 | session length; compensated-wrench sampling rate |
 | `ZERO` | `yes` | zero the sensor on the robot at the start; `no` keeps the robot's offset (and is needed with the brakes on) |
-| `SESSION` | `auto` | `auto` (morning or afternoon by the clock), `morning`, `afternoon`, `cooldown`, `other` |
+| `SESSION` | `trial` | `trial`, `cooldown`, `other` |
 | `NOTE`, `ROOM_C` | empty | kept in `run.json` and the ledger |
 | `ASSUME_YES` | `no` | `yes` skips the confirmation (unattended runs) |
 
@@ -126,7 +126,7 @@ compose.yml, .env.example     the three services and their settings
 config/                       the driver's parameter template and start script
 recorder/ft_drift_recorder.py one session, through sas clients (runs in the sas image)
 analysis/                     the analysis image: Dockerfile, analyze.sh and the
-                              sas_ur_ft_drift/ scripts (analyze_drift, analyze_temperature,
+                              report_ur_ft_drift/ scripts (analyze_drift, analyze_temperature,
                               calibrate_temperature, compare_raw_sessions, campaign)
 ```
 
@@ -137,8 +137,8 @@ the sas image, the analysis can move into it.
 ## Status
 
 A preview, meant to move into `sas_robot_driver_ur`. Tested: `docker compose
-config`, and the analysis service on two real UR3e sessions (a morning and an
-afternoon cold start). **Not yet tested on a robot from this folder:** the
+config`, and the analysis service on two real UR3e trials (T1 and T2, both cold
+starts). **Not yet tested on a robot from this folder:** the
 `ur_driver` service and the recorder. They repeat what an earlier set of scripts
 did and was used on a UR3e.
 

@@ -1,6 +1,6 @@
 # Project page
 
-`index.html` is the project page for sas_ur_ft_drift: the results of the first two
+`index.html` is the project page for report_ur_ft_drift: the results of the first two
 sessions (a UR3e, 2026-12-14), as a static page. Open it through a web server (for
 example `python3 -m http.server` in this folder) or GitHub Pages (source: `docs/`),
 not as a local file: the browser blocks its CSS and figures then.
@@ -14,7 +14,7 @@ not as a local file: the browser blocks its CSS and figures then.
 - `static/css/bulma.min.css`: [Bulma](https://bulma.io), MIT.
 - `static/js/fontawesome.all.min.js`: [Font Awesome Free](https://fontawesome.com/license/free)
   (icons CC BY 4.0, code MIT).
-- The code of sas_ur_ft_drift (everything outside `docs/`) is LGPL v3 or later.
+- The code of report_ur_ft_drift (everything outside `docs/`) is LGPL v3 or later.
 
 The figures in `static/figures/` are made by `make_figures.py` from the two session
 folders: `python3 docs/make_figures.py FIRST_SESSION_DIR SECOND_SESSION_DIR`.

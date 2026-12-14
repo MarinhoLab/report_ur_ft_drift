@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Murilo Marques Marinho
 #
-#    This file is part of sas_ur_ft_drift.
+#    This file is part of report_ur_ft_drift.
 #
-#    sas_ur_ft_drift is free software: you can redistribute it and/or modify
+#    report_ur_ft_drift is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Lesser General Public License as published by
 #    the Free Software Foundation, either version 3 of the License, or
 #    (at your option) any later version.
 #
-#    sas_ur_ft_drift is distributed in the hope that it will be useful,
+#    report_ur_ft_drift is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU Lesser General Public License for more details.
 #
 #    You should have received a copy of the GNU Lesser General Public License
-#    along with sas_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
+#    along with report_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
 #
 # ################################################################
 #
@@ -84,7 +84,7 @@ def axes(v) -> dict:
     return {a.lower(): (None if np.isnan(x) else round(float(x), 4) + 0.0) for a, x in zip(AXES, v, strict=True)}
 
 
-REPO = Path(__file__).resolve().parents[2]  # the sas_ur_ft_drift folder
+REPO = Path(__file__).resolve().parents[2]  # the report_ur_ft_drift folder
 
 
 def repository_state() -> dict:
@@ -300,7 +300,7 @@ def main(run_dir: Path) -> int:
     elif status in ("completed", "unknown") and incidents:
         status = "completed_with_incidents"
     report = {
-        "experiment": "sas_ur_ft_drift",
+        "experiment": "report_ur_ft_drift",
         "run": run_dir.name,
         "outcome": {
             "status": status,
@@ -323,7 +323,7 @@ def main(run_dir: Path) -> int:
                   "driver_log": "driver.log"},
     }
     (run_dir / "results.yaml").write_text(
-        "# sas_ur_ft_drift: outcome, conditions and results of one session (analyze_drift.py)\n"
+        "# report_ur_ft_drift: outcome, conditions and results of one session (analyze_drift.py)\n"
         + yaml.safe_dump(report, sort_keys=False, width=100))
 
     lines.insert(1, f"outcome: {status}" + (f" - {failure['kind']} failure at {failure['stage']}: "

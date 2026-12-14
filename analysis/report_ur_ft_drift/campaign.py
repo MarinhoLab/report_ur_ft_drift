@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Murilo Marques Marinho
 #
-#    This file is part of sas_ur_ft_drift.
+#    This file is part of report_ur_ft_drift.
 #
-#    sas_ur_ft_drift is free software: you can redistribute it and/or modify
+#    report_ur_ft_drift is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Lesser General Public License as published by
 #    the Free Software Foundation, either version 3 of the License, or
 #    (at your option) any later version.
 #
-#    sas_ur_ft_drift is distributed in the hope that it will be useful,
+#    report_ur_ft_drift is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU Lesser General Public License for more details.
 #
 #    You should have received a copy of the GNU Lesser General Public License
-#    along with sas_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
+#    along with report_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
 #
 # ################################################################
 #
@@ -29,7 +29,7 @@ and every session compared with every other at the temperatures they share.
 The question: with nothing changed on the system, does the raw F/T reading read
 the same at the same tool-flange temperature, session after session?
 
-  record RUN_DIR --session morning|afternoon [--room C] [--calibration-from RUN]
+  record RUN_DIR --session trial|cooldown|other [--room C] [--calibration-from RUN]
       appends the run to the ledger (failed runs too, marked; they are left out of
       the comparisons) and gives it the next experiment number
   report
@@ -74,7 +74,7 @@ sys.path.insert(0, str(HERE))
 import calibrate_temperature as cal_mod  # noqa: E402
 import compare_raw_sessions as cmp_mod  # noqa: E402
 
-REPO = HERE.parents[1]  # the sas_ur_ft_drift folder
+REPO = HERE.parents[1]  # the report_ur_ft_drift folder
 CAMPAIGN = Path(os.environ.get("CAMPAIGN_DIR") or Path.cwd() / "data" / "campaign")
 LEDGER = CAMPAIGN / "ledger.yaml"
 DAY_COLORS = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300")
@@ -197,7 +197,7 @@ def record(run_dir: Path, session: str, room: float | None, calibration_from: Pa
     entries.append(entry)
     save_ledger(entries)
     n_days = len({e["date"] for e in entries})
-    print(f"ledger: experiment {entry['experiment']} recorded - day {entry['day']}, {session} "
+    print(f"ledger: T{entry['experiment']} recorded - day {entry['day']}, {session} "
           f"(session {entry['session_of_day']} of {date}), {entry['duration_min']:.0f} min, status {status}"
           f"{'' if usable else ', NOT usable for the comparison'}")
     print(f"        campaign so far: {len(entries)} sessions over {n_days} day(s), "
@@ -259,7 +259,7 @@ def report() -> int:
             fz = p.get("Fz")
             fzs = f"{fz['median']:+8.2f} / {fz['largest_abs']:6.2f}" if fz else f"{'':>17}"
             verdict = {True: "repeatable", False: "NOT repeatable", None: "no common range"}[p["repeatable"]]
-            print(f"  {p['a']:>2} - {p['b']:<2}  {rng:>16}  {p['bins']:>4}   {fzs}       {verdict}")
+            print(f"  T{p['a']:<2} T{p['b']:<2} {rng:>16}  {p['bins']:>4}   {fzs}       {verdict}")
     t = summary["totals"]
     print(f"repeatable pairs: {t['pairs_repeatable']} of {t['pairs_compared']} compared "
           f"({t['pairs_without_common_range']} without a common temperature range)")
@@ -289,15 +289,13 @@ def plot(sessions: list[dict], pairs: list[dict]) -> None:
         col = DAY_COLORS[(e["day"] - 1) % len(DAY_COLORS)]
         for r, ax_name in enumerate(("Fx", "Fy", "Fz")):
             if ax_name in names:
-                axs[r].plot(centres[ok], med[ok, names.index(ax_name)], "o-" if e["session"] == "morning" else "s--",
+                axs[r].plot(centres[ok], med[ok, names.index(ax_name)], "o-" if e["session"] != "cooldown" else "s--",
                             color=col, markersize=4, linewidth=1.4,
-                            label=f"#{e['experiment']} day {e['day']} {e['session']} ({e['date']})")
+                            label=f"T{e['experiment']}")
     for r, ax_name in enumerate(("Fx", "Fy", "Fz")):
         cal_mod._style(axs[r])
         axs[r].set_ylabel(f"raw {ax_name}", color=MUTED, fontsize=10)
         axs[r].ticklabel_format(axis="y", useOffset=False)
-    axs[0].set_title("Raw reading against temperature, every session (0.25 C bin medians; "
-                     "colour: day, solid: morning, dashed: afternoon)", loc="left", fontsize=10, color=INK)
     axs[0].legend(loc="best", frameon=False, fontsize=7, labelcolor=INK)
     axs[-1].set_xlabel("Tool-flange temperature (C)", color=MUTED, fontsize=10)
     fig.savefig(CAMPAIGN / "campaign_raw.png", dpi=130, bbox_inches="tight", facecolor=SURFACE)
@@ -310,11 +308,9 @@ def plot(sessions: list[dict], pairs: list[dict]) -> None:
         x = np.arange(len(done))
         ax.axhspan(0, cmp_mod.PRECISION_N, color="#e4e3df", alpha=0.7, linewidth=0)
         ax.bar(x, [p["Fz"]["largest_abs"] for p in done], color=DAY_COLORS[0], width=0.6)
-        ax.set_xticks(x, [f"{p['a']}-{p['b']}" for p in done], fontsize=8)
+        ax.set_xticks(x, [f"T{p['a']}-T{p['b']}" for p in done], fontsize=8)
         ax.set_ylabel("largest |B - A| raw Fz", color=MUTED, fontsize=10)
-        ax.set_xlabel("pair of sessions (experiment numbers)", color=MUTED, fontsize=10)
-        ax.set_title(f"Fz at the same temperature, every pair (band: +-{cmp_mod.PRECISION_N:g})", loc="left",
-                     fontsize=11, color=INK)
+        ax.set_xlabel("pair of trials", color=MUTED, fontsize=10)
         fig.savefig(CAMPAIGN / "campaign_pairs.png", dpi=130, bbox_inches="tight", facecolor=SURFACE)
         plt.close(fig)
 
@@ -340,7 +336,7 @@ if __name__ == "__main__":
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("record", help="add a run to the ledger")
     r.add_argument("run_dir", type=Path)
-    r.add_argument("--session", choices=("morning", "afternoon", "cooldown", "other"), required=True)
+    r.add_argument("--session", choices=("trial", "cooldown", "other"), required=True)
     r.add_argument("--room", type=float, default=None, help="room temperature near the robot, C")
     r.add_argument("--calibration-from", type=Path, default=None, help="the run whose calibration it was evaluated with")
     sub.add_parser("report", help="compare every pair of sessions")

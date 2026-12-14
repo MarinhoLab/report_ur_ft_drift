@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Murilo Marques Marinho
 #
-#    This file is part of sas_ur_ft_drift.
+#    This file is part of report_ur_ft_drift.
 #
-#    sas_ur_ft_drift is free software: you can redistribute it and/or modify
+#    report_ur_ft_drift is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Lesser General Public License as published by
 #    the Free Software Foundation, either version 3 of the License, or
 #    (at your option) any later version.
 #
-#    sas_ur_ft_drift is distributed in the hope that it will be useful,
+#    report_ur_ft_drift is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU Lesser General Public License for more details.
 #
 #    You should have received a copy of the GNU Lesser General Public License
-#    along with sas_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
+#    along with report_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
 #
 # ################################################################
 #
@@ -34,7 +34,7 @@
 #      the same flange temperature (compare_raw_sessions.py): the result that matters
 #   4. every pair of sessions (campaign.py report)
 set -uo pipefail
-A=/app/sas_ur_ft_drift
+A=/app/report_ur_ft_drift
 RUNS=/data/runs
 export CAMPAIGN_DIR="${CAMPAIGN_DIR:-/data/campaign}"
 
@@ -51,23 +51,22 @@ python3 "$A/analyze_drift.py" "$RUN_DIR"
 rc=$?  # 0 gate passed, 1 gate failed (a result, not an error)
 (( rc <= 1 )) || echo "analyze_drift.py failed (exit $rc) - continuing"
 
-# the session label: run.json's, else by the clock at the start (runs from the older run script have none)
+# the session kind: run.json's, else a trial
 SESSION="$(python3 -c '
 import json, sys
 r = json.load(open(sys.argv[1]))
 s = r.get("session")
 if not s:
-    h = int((r.get("time") or "12").split(":")[0])
-    s = "morning" if h < 12 else "afternoon"
+    s = "trial"
 print(s)' "$RUN_DIR/run.json" 2>/dev/null || echo other)"
-case "$SESSION" in morning|afternoon|cooldown|other) ;; *) SESSION=other ;; esac
+case "$SESSION" in trial|cooldown|other) ;; *) SESSION=trial ;; esac
 ROOM="$(python3 -c 'import json,sys; v=json.load(open(sys.argv[1])).get("room_c"); print("" if v is None else v)' "$RUN_DIR/run.json" 2>/dev/null)"
 python3 "$A/campaign.py" record "$RUN_DIR" --session "$SESSION" ${ROOM:+--room "$ROOM"} \
     || echo "(already in the ledger, or not recordable)"
 
 FIRST="$(python3 - "$RUN_DIR" <<'PY'
 import os, sys, json
-sys.path.insert(0, "/app/sas_ur_ft_drift")
+sys.path.insert(0, "/app/report_ur_ft_drift")
 import campaign
 run = os.path.realpath(sys.argv[1])
 date = json.load(open(os.path.join(run, "run.json"))).get("date")

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Murilo Marques Marinho
 #
-#    This file is part of sas_ur_ft_drift.
+#    This file is part of report_ur_ft_drift.
 #
-#    sas_ur_ft_drift is free software: you can redistribute it and/or modify
+#    report_ur_ft_drift is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Lesser General Public License as published by
 #    the Free Software Foundation, either version 3 of the License, or
 #    (at your option) any later version.
 #
-#    sas_ur_ft_drift is distributed in the hope that it will be useful,
+#    report_ur_ft_drift is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU Lesser General Public License for more details.
 #
 #    You should have received a copy of the GNU Lesser General Public License
-#    along with sas_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
+#    along with report_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
 #
 # ################################################################
 #
@@ -47,7 +47,7 @@ calibration). Raw units: Fz ~ N with the sign flipped; Fx, Fy ~ N in the sensor'
 frame; torques ~ N m (reported, no verdict).
 
 usage: compare_raw_sessions.py RUN_A RUN_B [--out DIR] [--bin 0.25]
-       (A the earlier run - the morning; --out defaults to RUN_B)
+       (A the earlier trial; --out defaults to RUN_B)
 exit: 0 repeatable on every force axis, 1 not, 2 could not compare (no raw log,
 no common temperature range)
 """
@@ -215,8 +215,8 @@ def plot(out, A, B, RA, RB, axes, centres, ma, mb, diff, ok, lo, hi) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[2], formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("run_a", type=Path, help="the earlier run (the morning)")
-    ap.add_argument("run_b", type=Path, help="the later run (the afternoon)")
+    ap.add_argument("run_a", type=Path, help="the earlier trial")
+    ap.add_argument("run_b", type=Path, help="the later trial")
     ap.add_argument("--out", type=Path, default=None, help="where to write (default: RUN_B)")
     ap.add_argument("--bin", type=float, default=0.25, help="temperature bin, C")
     args = ap.parse_args()

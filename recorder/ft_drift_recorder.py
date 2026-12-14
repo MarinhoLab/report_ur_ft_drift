@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Murilo Marques Marinho
 #
-#    This file is part of sas_ur_ft_drift.
+#    This file is part of report_ur_ft_drift.
 #
-#    sas_ur_ft_drift is free software: you can redistribute it and/or modify
+#    report_ur_ft_drift is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Lesser General Public License as published by
 #    the Free Software Foundation, either version 3 of the License, or
 #    (at your option) any later version.
 #
-#    sas_ur_ft_drift is distributed in the hope that it will be useful,
+#    report_ur_ft_drift is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU Lesser General Public License for more details.
 #
 #    You should have received a copy of the GNU Lesser General Public License
-#    along with sas_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
+#    along with report_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
 #
 # ################################################################
 #
@@ -43,7 +43,7 @@ Writes DATA_DIR/runs/<stamp>/ (/data in the container), read by the analysis
                   failed), failure, incidents - kept current while it runs
 
 Environment: ROBOT_NAME (ur_1), MINUTES (90), RATE_HZ (20), ZERO (yes|no),
-SESSION (auto|morning|afternoon|cooldown|other), NOTE, ROOM_C, ASSUME_YES (no).
+SESSION (trial|cooldown|other), NOTE, ROOM_C, ASSUME_YES (no).
 Ends after MINUTES, or on Ctrl-C / docker stop (stopped_early, data kept).
 Exit: 0 completed, 1 stopped early, 2 failed, 3 aborted before the start.
 """
@@ -141,9 +141,9 @@ def main() -> int:
     prefix = "/" + name.lstrip("/")
     minutes, rate = float(env("MINUTES", "90")), float(env("RATE_HZ", "20"))
     zero = env("ZERO", "yes").lower() in ("yes", "y", "true", "1")
-    session = env("SESSION", "auto").lower()
-    if session == "auto":
-        session = "morning" if time.localtime().tm_hour < 12 else "afternoon"
+    session = env("SESSION", "trial").lower()
+    if session not in ("trial", "cooldown", "other"):
+        session = "trial"
     room = env("ROOM_C", "")
     note = env("NOTE", "")
 
@@ -171,7 +171,7 @@ def main() -> int:
     me = Path(__file__).read_bytes()
     lt = time.localtime()
     run = {
-        "experiment": "sas_ur_ft_drift", "stamp": stamp,
+        "experiment": "report_ur_ft_drift", "stamp": stamp,
         "started": time.strftime("%Y-%m-%dT%H:%M:%S%z", lt), "date": time.strftime("%Y-%m-%d", lt),
         "time": time.strftime("%H:%M:%S", lt), "timezone": time.strftime("%Z (UTC%z)", lt),
         "session": session, "note": note, "room_c": float(room) if room else None,

@@ -1,19 +1,19 @@
 # Copyright (c) 2026 Murilo Marques Marinho
 #
-#    This file is part of sas_ur_ft_drift.
+#    This file is part of report_ur_ft_drift.
 #
-#    sas_ur_ft_drift is free software: you can redistribute it and/or modify
+#    report_ur_ft_drift is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Lesser General Public License as published by
 #    the Free Software Foundation, either version 3 of the License, or
 #    (at your option) any later version.
 #
-#    sas_ur_ft_drift is distributed in the hope that it will be useful,
+#    report_ur_ft_drift is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU Lesser General Public License for more details.
 #
 #    You should have received a copy of the GNU Lesser General Public License
-#    along with sas_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
+#    along with report_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
 #
 # ################################################################
 #
@@ -21,7 +21,7 @@
 #
 # ################################################################
 #
-# sas_ur_ft_drift - thermal drift of a UR e-Series flange force/torque sensor at rest.
+# report_ur_ft_drift - thermal drift of a UR e-Series flange force/torque sensor at rest.
 #
 # With the arm powered and idle and NOTHING moving it, records the compensated
 # wrench (RTDE actual_TCP_force), the sensor's raw reading (ft_raw_wrench) and the
@@ -35,7 +35,7 @@
 #   docker compose down
 #
 # README.md has the protocol (cold starts, sessions, what the outputs mean).
-name: sas_ur_ft_drift
+name: report_ur_ft_drift
 
 services:
   # The sas UR driver: publishes the compensated wrench on /<ROBOT_NAME>, the raw
@@ -81,7 +81,7 @@ services:
       MINUTES: ${MINUTES:-90}
       RATE_HZ: ${RATE_HZ:-20}
       ZERO: ${ZERO:-yes} # no: keep the robot's offset (and brakes-on runs, which cannot zero)
-      SESSION: ${SESSION:-auto} # auto (morning/afternoon by the clock) | morning | afternoon | cooldown | other
+      SESSION: ${SESSION:-trial} # trial | cooldown | other
       NOTE: ${NOTE:-}
       ROOM_C: ${ROOM_C:-}
       ASSUME_YES: ${ASSUME_YES:-no} # yes: no confirmation prompt (unattended runs)

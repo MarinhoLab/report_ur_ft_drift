@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Murilo Marques Marinho
 #
-#    This file is part of sas_ur_ft_drift.
+#    This file is part of report_ur_ft_drift.
 #
-#    sas_ur_ft_drift is free software: you can redistribute it and/or modify
+#    report_ur_ft_drift is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU Lesser General Public License as published by
 #    the Free Software Foundation, either version 3 of the License, or
 #    (at your option) any later version.
 #
-#    sas_ur_ft_drift is distributed in the hope that it will be useful,
+#    report_ur_ft_drift is distributed in the hope that it will be useful,
 #    but WITHOUT ANY WARRANTY; without even the implied warranty of
 #    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 #    GNU Lesser General Public License for more details.
 #
 #    You should have received a copy of the GNU Lesser General Public License
-#    along with sas_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
+#    along with report_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
 #
 # ################################################################
 #
@@ -37,7 +37,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "analysis" / "sas_ur_ft_drift"))
+sys.path.insert(0, str(HERE.parent / "analysis" / "report_ur_ft_drift"))
 import calibrate_temperature as cal  # noqa: E402
 import compare_raw_sessions as cmp  # noqa: E402
 
@@ -126,8 +126,8 @@ def fig_sessions(a, b):
     t_all, d_all = band_difference(a, b, 0.0)
     t5, d5 = band_difference(a, b, 5.0)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 3.4), gridspec_kw={"wspace": 0.3})
-    ax1.plot(a["T"], a["R"][:, za], ".", color=BLUE, ms=2, label="morning")
-    ax1.plot(b["T"], b["R"][:, zb], ".", color=ORANGE, ms=2, label="afternoon")
+    ax1.plot(a["T"], a["R"][:, za], ".", color=BLUE, ms=2, label="T1")
+    ax1.plot(b["T"], b["R"][:, zb], ".", color=ORANGE, ms=2, label="T2")
     ax1.set_xlabel("tool-flange temperature (°C)")
     ax1.set_ylabel("raw $F_z$")
     ax1.ticklabel_format(axis="y", useOffset=False)
@@ -138,9 +138,9 @@ def fig_sessions(a, b):
     ax2.plot(t5, d5 - d5[0], "o-", color=BLUE, ms=3, lw=1, label="minus offset at 18 °C")
     ax2.axhline(0, color="#8a8984", lw=0.8)
     ax2.set_xlabel("tool-flange temperature (°C)")
-    ax2.set_ylabel("afternoon − morning, raw $F_z$ (N)")
+    ax2.set_ylabel("T2 − T1, raw $F_z$ (N)")
     ax2.legend(loc="lower right")
-    save(fig, "fig4_sessions.png")
+    save(fig, "fig4_trials.png")
 
 
 def main(first: Path, second: Path) -> None:
