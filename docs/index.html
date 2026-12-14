@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<!--
+  Built from the Academic Project Page Template
+  (https://github.com/eliahuhorwitz/Academic-project-page-template, adopted from the Nerfies project page),
+  CC BY-SA 4.0. This page (docs/) is therefore CC BY-SA 4.0; the code of sas_ur_ft_drift is LGPL v3 or later.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thermal drift of the UR e-Series flange force/torque sensor at rest</title>
+  <meta name="description" content="A UR3e's built-in force/torque sensor drifted 84 N in 90 minutes at rest after a cold start. The drift follows the flange temperature, repeats in shape across sessions, and is offset at every power-on.">
+  <meta name="author" content="Murilo M. Marinho">
+  <meta name="keywords" content="Universal Robots, UR3e, e-Series, force/torque sensor, thermal drift, temperature compensation, calibration">
+  <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <style>
+    /* additions for this page (figures, tables, findings) */
+    .figure-block { margin: 1.75rem 0; }
+    .figure-block img { width: 100%; height: auto; border: 1px solid #e4e3df; border-radius: 6px; display: block; }
+    .figure-block figcaption { font-size: 0.95rem; color: #52514e; margin-top: 0.5rem; text-align: left; }
+    .figure-block figcaption b { color: #0b0b0b; }
+    .table-scroll { overflow-x: auto; margin: 1rem 0; }
+    .table-scroll table { font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+    .table-scroll th { white-space: nowrap; }
+    .eq { text-align: center; font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
+          background: #f4f3ef; padding: 0.8rem; border-radius: 6px; margin: 1rem 0; }
+    .tldr { background: #f4f3ef; border-left: 4px solid #2a78d6; padding: 1rem 1.25rem; border-radius: 0 6px 6px 0;
+            text-align: left; }
+    .finding { display: grid; grid-template-columns: 2rem 1fr; gap: 0.25rem 0.75rem; margin: 0.9rem 0; text-align: left; }
+    .finding .n { font-weight: 700; color: #2a78d6; font-size: 1.25rem; line-height: 1.5; }
+    .tag.is-ok { background: #e3f5ee; color: #13805a; }
+    .tag.is-no { background: #fdeee6; color: #b84a1b; }
+    .muted { color: #52514e; }
+  </style>
+</head>
+<body>
+
+<main id="main-content">
+
+  <!-- Title, author, links -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">Thermal drift of the UR e-Series flange force/torque sensor at rest</h1>
+            <h2 class="subtitle is-4">It follows temperature, repeats in shape, and shifts at every power-on</h2>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Murilo M. Marinho</span>
+            </div>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Technical note &middot; December 2026 &middot; preliminary (one robot, one day)</span>
+            </div>
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <!-- Code: points at the repository root; replace with the GitHub URL once published -->
+                <span class="link-block">
+                  <a href="../" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="#reproduce" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-play"></i></span>
+                    <span>Reproduce</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="#BibTeX" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fas fa-quote-right"></i></span>
+                    <span>BibTeX</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaser -->
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <figure class="figure-block">
+          <img src="static/figures/morning_force_vs_temperature.png" alt="Each axis of the compensated wrench against the tool-flange temperature during a 90-minute cold start">
+        </figure>
+        <h2 class="subtitle has-text-centered">
+          A UR3e at rest, nothing touching its tool: the reported force follows the tool-flange temperature,
+          and Fz grows by <b>84&nbsp;N</b> as the arm warms from 15 to 31&nbsp;&deg;C. The sensor is specified at
+          &plusmn;2&nbsp;N precision.
+        </h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Universal Robots' e-Series arms have a force/torque sensor built into the tool flange. UR documents it
+              as a <em>relative</em> sensor, to be zeroed before use, and gives no thermal-drift figure. We recorded a
+              UR3e at rest through two 90-minute cold starts on one day: the compensated wrench, the sensor's raw
+              reading, and the flange and joint temperatures. Five findings:
+            </p>
+            <ul>
+              <li><strong>The drift is large and slow:</strong> +84&nbsp;N in Fz, still 0.3&ndash;0.4&nbsp;N/min
+                after 90&nbsp;minutes.</li>
+              <li><strong>It is not a temperature-gradient transient.</strong> The force tracks the absolute flange
+                temperature at a slowly decreasing 5.95&ndash;4.23&nbsp;N/&deg;C, while the spread of temperatures
+                along the arm grows.</li>
+              <li><strong>A quadratic in temperature fits it.</strong> Selected by blocked cross-validation over
+                temperature bands, it leaves 0.28&nbsp;N rms.</li>
+              <li><strong>The shape repeats across sessions, but the level does not.</strong> Past a start-up
+                transient in the first 5&nbsp;minutes, the raw reading at the same temperature repeats within
+                &plusmn;1.05 once one constant offset is removed. Without that offset, the two sessions differ by
+                1.7&ndash;3.4.</li>
+              <li><strong>Correction.</strong> A fixed temperature curve plus one offset measured shortly after
+                power-on would have kept the error within about &plusmn;1.6&nbsp;N here.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Setup -->
+  <section class="section">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">What was measured</h2>
+      <p>
+        The arm (UR3e, PolyScope/URControl 5.21) was powered, brakes released, idle, with no program moving it. The
+        tool was at rest and touched nothing, and nothing was moved during a session. Everything was read through
+        <code>sas_robot_driver_ur</code> over RTDE:
+      </p>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>signal</th><th>RTDE field</th><th>rate</th><th>notes</th></tr></thead>
+          <tbody>
+            <tr><td>compensated wrench</td><td><code>actual_TCP_force</code></td><td>20&nbsp;Hz</td><td>payload removed; zeroed by <code>zero_ftsensor()</code> at the start</td></tr>
+            <tr><td>raw reading</td><td><code>ft_raw_wrench</code></td><td>1&nbsp;Hz</td><td>no payload compensation; <em>not</em> touched by the zero</td></tr>
+            <tr><td>tool-flange temperature</td><td><code>tool_temperature</code></td><td>1&nbsp;Hz</td><td>0.0625&nbsp;&deg;C steps; 30&nbsp;s trailing mean in the analysis</td></tr>
+            <tr><td>joint temperatures</td><td><code>joint_temperatures</code></td><td>1&nbsp;Hz</td><td>base to wrist&nbsp;3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Two sessions on 2026-12-14:</strong></p>
+      <ul>
+        <li><strong>Morning:</strong> after the arm was off overnight; flange 15.06&nbsp;&deg;C at the start.</li>
+        <li><strong>Afternoon:</strong> after a full shutdown of the control box for 3&nbsp;h&nbsp;40&nbsp;min;
+          flange 16.00&nbsp;&deg;C at the start, room 15.0&nbsp;&deg;C.</li>
+      </ul>
+      <p>Both ran for 90&nbsp;minutes, with no incidents and no gaps in the logs.</p>
+      <p>
+        <strong>Why the raw reading.</strong> Across sessions we compare the <em>raw</em> reading at the same flange
+        temperature. It is absolute: the zero never touches it, so two sessions can be compared directly. The
+        compensated wrench is relative to each session's zero, and the zeros land at different temperatures on a
+        curved response. On both sessions, the compensated Fz changed exactly one-for-one with the raw Fz (ratio
+        &minus;1.00, r&nbsp;=&nbsp;&minus;1.00), so a raw Fz unit is a newton.
+      </p>
+    </div>
+  </section>
+
+  <!-- Result 1 -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">1. The drift is large, and it follows temperature</h2>
+      <figure class="figure-block">
+        <img src="static/figures/morning_temperature.png" alt="Tool-flange and joint temperatures over the 90-minute morning session" loading="lazy">
+        <figcaption><b>Temperatures during the morning cold start.</b> The flange went from 15.06 to 31.06&nbsp;&deg;C
+          and was still rising (0.08&nbsp;&deg;C/min) at 90&nbsp;min. The joints spread from 3.2 to 11.0&nbsp;&deg;C
+          apart, with wrist&nbsp;3 the warmest.</figcaption>
+      </figure>
+      <h3 class="title is-5">Not a temperature gradient</h3>
+      <p>
+        A temperature <em>gradient</em> across the sensor, which a single-temperature compensation would miss, is a
+        natural suspect during warm-up. The data rule it out. In 10-minute windows, the force drift falls exactly as
+        the heating slows, so the force per degree stays near 5&ndash;6&nbsp;N/&deg;C. The force follows the
+        temperature itself, not its rate of change.
+      </p>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>window</th><th>flange heating (&deg;C/min)</th><th>Fz drift (N/min)</th><th>Fz per &deg;C</th><th>joint spread (&deg;C)</th></tr></thead>
+          <tbody>
+            <tr><td>0&ndash;10 min</td><td>0.291</td><td>1.730</td><td>5.95</td><td>3.2</td></tr>
+            <tr><td>20&ndash;30</td><td>0.233</td><td>1.315</td><td>5.64</td><td>6.5</td></tr>
+            <tr><td>40&ndash;50</td><td>0.170</td><td>0.835</td><td>4.91</td><td>8.8</td></tr>
+            <tr><td>60&ndash;70</td><td>0.120</td><td>0.535</td><td>4.47</td><td>10.0</td></tr>
+            <tr><td>80&ndash;90</td><td>0.083</td><td>0.352</td><td>4.23</td><td>11.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        A gradient-driven offset scales with the heating rate, so it would peak early and fall back. Instead the force
+        kept climbing to 84&nbsp;N. The gradient along the arm <em>grew</em> (joint spread
+        3.2&nbsp;&rarr;&nbsp;11.0&nbsp;&deg;C) while the sensitivity per degree <em>fell</em>, the opposite of what a
+        gradient would do. What fits is a large temperature coefficient of the sensor's zero, about
+        5&ndash;6&nbsp;N/&deg;C, decreasing slowly with temperature.
+      </p>
+    </div>
+  </section>
+
+  <!-- Result 2 -->
+  <section class="section">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">2. A quadratic in temperature fits it</h2>
+      <p><strong>Five candidate models</strong> of force against temperature were fitted:</p>
+      <ul>
+        <li>linear;</li>
+        <li>temperature through a first-order lag;</li>
+        <li>exponential;</li>
+        <li>quadratic and cubic polynomials.</li>
+      </ul>
+      <p>
+        <strong>How the model is chosen.</strong> By <strong>blocked 5-fold cross-validation over temperature
+        bands</strong>. The run's flange temperature range is cut into five bands of equal width. Each band is held out
+        in turn and predicted by every model refitted on the other four. Contiguous bands, not random samples, because
+        neighbouring 1&nbsp;Hz samples are nearly identical and a random split would flatter every model. The end
+        bands test extrapolation.
+      </p>
+      <figure class="figure-block">
+        <img src="static/figures/morning_crossval.png" alt="Blocked 5-fold cross-validation over temperature bands" loading="lazy">
+        <figcaption><b>Cross-validation, Fz.</b> Each band is predicted by a fit that never saw it. The straight line
+          misses by up to 4.2&nbsp;N at the ends; the curved models stay well inside &plusmn;2&nbsp;N.</figcaption>
+      </figure>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>model</th><th>Fz error per held-out band: 15.0&ndash;18.2 / 18.2&ndash;21.4 / 21.4&ndash;24.6 / 24.6&ndash;27.8 / 27.8&ndash;31.0&nbsp;&deg;C</th><th>all (N)</th></tr></thead>
+          <tbody>
+            <tr><td>linear</td><td>4.19 / 0.70 / 1.97 / 1.46 / 3.58</td><td>2.80</td></tr>
+            <tr><td>exponential</td><td>0.83 / 0.40 / 0.17 / 0.14 / 0.98</td><td>0.67</td></tr>
+            <tr><td><strong>quadratic (selected)</strong></td><td>0.53 / 0.23 / 0.16 / 0.12 / 0.28</td><td><strong>0.28</strong></td></tr>
+            <tr><td>cubic</td><td>0.47 / 0.14 / 0.22 / 0.19 / 0.61</td><td>0.42</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="eq">F<sub>z</sub>(T) &minus; F<sub>z</sub>(T<sub>0</sub>) = 6.478&nbsp;&Delta;T &minus; 0.07119&nbsp;&Delta;T&sup2; &nbsp;[N], &nbsp;&Delta;T = T &minus; 15.03&nbsp;&deg;C</div>
+      <figure class="figure-block">
+        <img src="static/figures/morning_models.png" alt="The quadratic and cubic models on Fx, Fy and Fz" loading="lazy">
+        <figcaption><b>The selected quadratic and the runner-up cubic,</b> for Fx, Fy and Fz. Top: the fits. Middle:
+          residuals. Bottom: cross-validation error. Below about 16&nbsp;&deg;C (the first minutes) the measurement
+          sits about 0.5&nbsp;N above every fit. There is also a small, unexplained step near 17.7&nbsp;&deg;C.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Result 3 -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">3. Across sessions: the shape repeats, the level does not</h2>
+      <p>
+        The central question: with nothing changed on the system, does the raw reading come back to the same value at
+        the same flange temperature in another session, after a full shutdown and power-on? The two sessions shared
+        16.0&ndash;31.0&nbsp;&deg;C (60 bands of 0.25&nbsp;&deg;C).
+      </p>
+      <figure class="figure-block">
+        <img src="static/figures/raw_repeatability.png" alt="Raw Fx, Fy, Fz of both sessions against temperature, and their difference" loading="lazy">
+        <figcaption><b>The raw reading of both sessions against the flange temperature</b> (left), and the afternoon
+          minus the morning in each band (right; band: &plusmn;2).</figcaption>
+      </figure>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>axis</th><th>median difference</th><th>largest</th><th>per &deg;C, morning / afternoon</th><th>&plusmn;2</th></tr></thead>
+          <tbody>
+            <tr><td>Fx</td><td>&minus;0.03</td><td>0.19</td><td>+0.359 / +0.364</td><td><span class="tag is-ok">repeats</span></td></tr>
+            <tr><td>Fy</td><td>+0.20</td><td>0.42</td><td>&minus;0.382 / &minus;0.351</td><td><span class="tag is-ok">repeats</span></td></tr>
+            <tr><td>Fz</td><td>+2.63</td><td>3.40</td><td>&minus;5.19 / &minus;5.01</td><td><span class="tag is-no">does not</span></td></tr>
+            <tr><td>Mx, My, Mz</td><td>&le;&nbsp;0.02</td><td></td><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>The Fz difference has two parts:</strong></p>
+      <div class="finding"><div class="n">a</div><div><strong>A start-up transient in each session's first 5 minutes.</strong>
+        The difference jumps from &minus;2.2 to +1.7 between 16 and 18&nbsp;&deg;C. Each session has its own transient
+        at its own starting temperature, so they do not line up. It belongs to the time since power-on, not to
+        temperature.</div></div>
+      <div class="finding"><div class="n">b</div><div><strong>After it, an offset plus a slow growth.</strong> Over
+        18&ndash;31&nbsp;&deg;C the difference rises smoothly from 1.7 to 3.4, about 0.13 per &deg;C. The afternoon was
+        about 3.5&nbsp;% less sensitive per degree (5.01 against 5.19).</div></div>
+      <figure class="figure-block">
+        <img src="static/figures/transient_and_offset.png" alt="Raw Fz difference with and without the first 5 minutes, and after removing one offset" loading="lazy">
+        <figcaption><b>Ignoring the transient.</b> Left: dropping each session's first 5&nbsp;minutes removes the jump.
+          Right: after removing one constant offset, the two sessions agree within &plusmn;1.05 (offset +2.77, taken
+          over the whole run with hindsight). With the offset measured once at 18&nbsp;&deg;C (+1.77, about
+          5&nbsp;min after power-on, no hindsight), the error stays within &plusmn;1.63, still inside
+          &plusmn;2.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Findings -->
+  <section class="section">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">Findings</h2>
+      <div class="finding"><div class="n">1</div><div><strong>The drift is far outside the sensor's specification.</strong>
+        At rest, the compensated Fz drifted 84&nbsp;N in 90&nbsp;min (0.93&nbsp;N/min over the run; still
+        0.3&ndash;0.4&nbsp;N/min at the end). UR specifies &plusmn;2&nbsp;N precision, &plusmn;3.5&nbsp;N accuracy and
+        a &plusmn;30&nbsp;N range for the UR3e.</div></div>
+      <div class="finding"><div class="n">2</div><div><strong>The controller's compensation does nothing for temperature.</strong>
+        Raw and compensated Fz moved one-for-one. Payload compensation and zeroing do not address it.</div></div>
+      <div class="finding"><div class="n">3</div><div><strong>The force follows the absolute flange temperature,</strong>
+        at 5.95 down to 4.23&nbsp;N/&deg;C. It is not a warm-up gradient and shows no lag behind the flange
+        thermometer. The flange thermometer predicts it better than any joint thermometer.</div></div>
+      <div class="finding"><div class="n">4</div><div><strong>Fx and Fy repeat across a power cycle; Fz repeats in
+        shape, not in level.</strong> Past the first 5 minutes, the two Fz curves are parallel within &plusmn;1.05,
+        offset by about 2.8.</div></div>
+      <div class="finding"><div class="n">5</div><div><strong>What would have worked here:</strong> a fixed
+        force&ndash;temperature curve plus one offset measured about 5&nbsp;minutes after power-on, about
+        &plusmn;1.6&nbsp;N over 18&ndash;31&nbsp;&deg;C. A curve from one session without that offset is
+        2&ndash;3.4&nbsp;N off in the other.</div></div>
+    </div>
+  </section>
+
+  <!-- Limitations -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">Limitations and open questions</h2>
+      <ul>
+        <li><strong>The sample is small:</strong> one robot (a UR3e), one day, two sessions. These are preliminary
+          results.</li>
+        <li><strong>The afternoon started warmer.</strong> Its flange was about 1&nbsp;&deg;C warmer, and its joints
+          1&ndash;1.5&nbsp;&deg;C warmer, than in the morning. 3&nbsp;h&nbsp;40&nbsp;min off was not enough to return
+          to the overnight state. Whether the offset after power-on is random, or follows the starting thermal state,
+          is open.</li>
+        <li><strong>The slow growth of the difference</strong> (0.13 per &deg;C) and the start-up transient need more
+          sessions to see if they are consistent.</li>
+        <li><strong>The step near 17.7&nbsp;&deg;C</strong> in the morning (about 0.5&ndash;1&nbsp;N) is unexplained.</li>
+        <li><strong>Units of raw Fx and Fy.</strong> They are in the sensor's frame, and their equivalence to newtons
+          was not checked the way Fz's was.</li>
+        <li><strong>No cool-down was measured yet.</strong> Recording the arm cooling with the brakes on would show
+          whether the reading retraces the same curve (no hysteresis).</li>
+        <li><strong>We do not know whether UR compensates temperature inside the sensor.</strong> The result is that,
+          whatever is done, the reported reading still drifts this much. UR's public documentation gives no thermal
+          drift figure.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Reproduce -->
+  <section class="section" id="reproduce">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">Reproduce</h2>
+      <p>Everything runs in Docker. Requirements:</p>
+      <ul>
+        <li>a UR e-Series arm on URControl &ge;&nbsp;5.9;</li>
+        <li>the <code>murilomarinho/sas:jazzy</code> image (<code>sas_robot_driver_ur</code> with its temperature
+          server and the packaged RTDE recipe);</li>
+        <li>for best results, a cold arm: off for 3&nbsp;h or more.</li>
+      </ul>
+      <pre><code>cp .env.example .env                 # ROBOT_IP, HOST_UID/HOST_GID, DATA_DIR, ...
+docker compose up -d ur_driver       # arm powered on, brakes released, idle, tool clear
+docker compose run --rm recorder     # one session: asks y, records 90 min, never moves the robot
+docker compose run --rm analysis     # the day's first session: calibration; later ones: raw comparison
+docker compose down</code></pre>
+      <p class="muted">
+        Each session is logged in a campaign ledger, with its date, time and provenance. Every pair of sessions is
+        compared over the temperatures they share. The repository's README has the outputs and settings.
+      </p>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@misc{marinho2026urftdrift,
+  author       = {Murilo M. Marinho},
+  title        = {Thermal drift of the {UR} e-Series flange force/torque sensor at rest:
+                  it follows temperature, repeats in shape, and shifts at every power-on},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Technical note, sas\_ur\_ft\_drift},
+  note         = {Preliminary results}
+}</code></pre>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>
+            which was adopted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> project page.
+            This website is licensed under a <a rel="license noopener" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>. The code of sas_ur_ft_drift is licensed under
+            the GNU Lesser General Public License v3 or later.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Copy BibTeX to clipboard (from the template's index.js)
+  function copyBibTeX() {
+    const el = document.getElementById('bibtex-code');
+    const button = document.querySelector('.copy-bibtex-btn');
+    const label = button.querySelector('.copy-text');
+    navigator.clipboard.writeText(el.textContent).then(function () {
+      button.classList.add('copied');
+      label.textContent = 'Copied';
+      setTimeout(function () { button.classList.remove('copied'); label.textContent = 'Copy'; }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>

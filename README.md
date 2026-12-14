@@ -113,6 +113,12 @@ campaign/
 | `NOTE`, `ROOM_C` | empty | kept in `run.json` and the ledger |
 | `ASSUME_YES` | `no` | `yes` skips the confirmation (unattended runs) |
 
+## Results page
+
+`docs/index.html` explains the first results (two cold starts on a UR3e) as a project
+page; serve `docs/` (GitHub Pages, or `python3 -m http.server` in it). It is built
+from the Academic Project Page Template and is CC BY-SA 4.0 (`docs/README.md`).
+
 ## Layout
 
 ```
@@ -139,4 +145,5 @@ did and was used on a UR3e.
 ## License
 
 GNU Lesser General Public License v3 or later, like sas: `COPYING.LESSER`, which
-builds on the GNU GPL v3 in `COPYING`.
+builds on the GNU GPL v3 in `COPYING`. Exception: the project page in `docs/` is
+CC BY-SA 4.0 (it is built from a CC BY-SA template; see `docs/README.md`).

@@ -1,0 +1,20 @@
+# Project page
+
+`index.html` is the project page for sas_ur_ft_drift: the results of the first two
+sessions (a UR3e, 2026-12-14), as a static page. Open it through a web server (for
+example `python3 -m http.server` in this folder) or GitHub Pages (source: `docs/`),
+not as a local file: the browser blocks its CSS and figures then.
+
+## Licenses
+
+- **This page (`docs/`)** is built from the
+  [Academic Project Page Template](https://github.com/eliahuhorwitz/Academic-project-page-template),
+  adopted from the [Nerfies](https://nerfies.github.io) project page, and is therefore
+  licensed under [CC BY-SA 4.0](http://creativecommons.org/licenses/by-sa/4.0/).
+- `static/css/bulma.min.css`: [Bulma](https://bulma.io), MIT.
+- `static/js/fontawesome.all.min.js`: [Font Awesome Free](https://fontawesome.com/license/free)
+  (icons CC BY 4.0, code MIT).
+- The code of sas_ur_ft_drift (everything outside `docs/`) is LGPL v3 or later.
+
+The figures in `static/figures/` come from the analysis of the two sessions
+(`analysis/`); `transient_and_offset.png` was made for this page from the same data.
