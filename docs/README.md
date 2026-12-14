@@ -16,5 +16,5 @@ not as a local file: the browser blocks its CSS and figures then.
   (icons CC BY 4.0, code MIT).
 - The code of sas_ur_ft_drift (everything outside `docs/`) is LGPL v3 or later.
 
-The figures in `static/figures/` come from the analysis of the two sessions
-(`analysis/`); `transient_and_offset.png` was made for this page from the same data.
+The figures in `static/figures/` are made by `make_figures.py` from the two session
+folders: `python3 docs/make_figures.py FIRST_SESSION_DIR SECOND_SESSION_DIR`.

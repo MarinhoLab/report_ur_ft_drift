@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Murilo Marques Marinho
+#
+#    This file is part of sas_ur_ft_drift.
+#
+#    sas_ur_ft_drift is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU Lesser General Public License as published by
+#    the Free Software Foundation, either version 3 of the License, or
+#    (at your option) any later version.
+#
+#    sas_ur_ft_drift is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU Lesser General Public License for more details.
+#
+#    You should have received a copy of the GNU Lesser General Public License
+#    along with sas_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
+#
+# ################################################################
+#
+#   Author: Murilo M. Marinho
+#
+# ################################################################
+"""
+The figures of the project page (docs/static/figures/fig*.png) from two session folders.
+
+usage: make_figures.py FIRST_SESSION_DIR SECOND_SESSION_DIR
+"""
+
+import sys
+from pathlib import Path
+
+import matplotlib
+import numpy as np
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "analysis" / "sas_ur_ft_drift"))
+import calibrate_temperature as cal  # noqa: E402
+import compare_raw_sessions as cmp  # noqa: E402
+
+OUT = HERE / "static" / "figures"
+BLUE, ORANGE, GREEN, GREY, INK = "#2a78d6", "#eb6834", "#1baf7a", "#9a9993", "#0b0b0b"
+plt.rcParams.update({
+    "font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
+    "grid.color": "#e8e7e3", "grid.linewidth": 0.8, "axes.edgecolor": "#8a8984", "axes.labelcolor": INK,
+    "xtick.color": "#52514e", "ytick.color": "#52514e", "legend.frameon": False, "legend.fontsize": 9,
+    "savefig.dpi": 160, "savefig.bbox": "tight",
+})
+
+
+def save(fig, name):
+    fig.savefig(OUT / name)
+    plt.close(fig)
+
+
+def fz_index(d, raw=False):
+    return [cal.AXES[i] for i in (d["raw_axes"] if raw else d["axes"])].index("Fz")
+
+
+def fig_temperatures(a):
+    aux = np.genfromtxt(a / "drift_aux.csv", delimiter=",", names=True)
+    t = (aux["wall"] - aux["wall"][0]) / 60.0
+    fig, ax = plt.subplots(figsize=(6.4, 3.2))
+    for i in range(6):  # 30 s trailing mean, as in the analysis (the thermometers step in 0.0625-0.25 °C)
+        ax.plot(t, cal.trailing_mean(aux["wall"], aux[f"j{i}_c"]), color=GREY, lw=1)
+    ax.plot(t, cal.trailing_mean(aux["wall"], aux["tool_c"]), color=INK, lw=2, label="tool flange")
+    ax.plot([], [], color=GREY, lw=1, label="joints")
+    ax.set_xlabel("time (min)")
+    ax.set_ylabel("temperature (°C)")
+    ax.legend(loc="upper left")
+    save(fig, "fig1_temperatures.png")
+
+
+def fig_force_vs_temperature(d, c):
+    z = fz_index(d)
+    m = c["candidates"]["poly2_T"]
+    fitted = {"theta": m["theta"], "coef": {a: [m["intercepts"][a], *m["coefficients"][a]] for a in m["coefficients"]}}
+    names = [cal.AXES[i] for i in d["axes"]]
+    p = cal.predict("poly2_T", d, fitted, names, with_intercept=True)[:, z]
+    o = np.argsort(d["T"])
+    fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    ax.plot(d["T"], d["W"][:, z], ".", color=BLUE, ms=2, alpha=0.5, label="measured")
+    ax.plot(d["T"][o], p[o], color=INK, lw=1.5, label="quadratic fit")
+    ax.set_xlabel("tool-flange temperature (°C)")
+    ax.set_ylabel("$F_z$ (N)")
+    ax.legend(loc="upper left", markerscale=6)
+    save(fig, "fig2_force_vs_temperature.png")
+
+
+def fig_crossval(c):
+    cv = c["cross_validation"]
+    bands = cv["folds_tool_c"]
+    models = [("linear_T", "linear", GREY), ("exp_T", "exponential", GREEN), ("poly2_T", "quadratic", INK),
+              ("poly3_T", "cubic", ORANGE)]
+    x = np.arange(len(bands))
+    w = 0.2
+    fig, ax = plt.subplots(figsize=(6.4, 3.2))
+    for k, (m, label, col) in enumerate(models):
+        ax.bar(x + (k - 1.5) * w, cv["models"][m]["fold_rms"]["Fz"], w * 0.9, color=col, label=label)
+    ax.set_xticks(x, [f"{lo:.0f}–{hi:.0f}" for lo, hi in bands])
+    ax.set_xlabel("held-out band, tool-flange temperature (°C)")
+    ax.set_ylabel("$F_z$ rms error (N)")
+    ax.set_ylim(0, 1.25 * max(max(cv["models"][m]["fold_rms"]["Fz"]) for m, _, _ in models))
+    ax.legend(ncol=4, loc="upper center")
+    ax.grid(axis="x", visible=False)
+    save(fig, "fig3_crossvalidation.png")
+
+
+def band_difference(a, b, skip_min):
+    sa, sb = a["t_min"] >= skip_min, b["t_min"] >= skip_min
+    lo = max(a["T"][sa].min(), b["T"][sb].min())
+    hi = min(a["T"][sa].max(), b["T"][sb].max())
+    edges = np.arange(np.floor(lo * 4) / 4, hi + 0.25, 0.25)
+    ma, _, _ = cmp.binned(a["T"][sa], a["R"][sa], edges)
+    mb, _, _ = cmp.binned(b["T"][sb], b["R"][sb], edges)
+    ok = np.isfinite(ma[:, 0]) & np.isfinite(mb[:, 0])
+    z = fz_index(a, raw=True)
+    return 0.5 * (edges[:-1] + edges[1:])[ok], (mb - ma)[ok, z]
+
+
+def fig_sessions(a, b):
+    za, zb = fz_index(a, raw=True), fz_index(b, raw=True)
+    t_all, d_all = band_difference(a, b, 0.0)
+    t5, d5 = band_difference(a, b, 5.0)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 3.4), gridspec_kw={"wspace": 0.3})
+    ax1.plot(a["T"], a["R"][:, za], ".", color=BLUE, ms=2, label="morning")
+    ax1.plot(b["T"], b["R"][:, zb], ".", color=ORANGE, ms=2, label="afternoon")
+    ax1.set_xlabel("tool-flange temperature (°C)")
+    ax1.set_ylabel("raw $F_z$")
+    ax1.ticklabel_format(axis="y", useOffset=False)
+    ax1.legend(markerscale=6)
+    ax2.axhspan(-2, 2, color="#eeede9", lw=0)
+    ax2.plot(t_all, d_all, "o-", color=GREY, ms=3, lw=1, label="all data")
+    ax2.plot(t5, d5, "o-", color=INK, ms=3, lw=1, label="first 5 min removed")
+    ax2.plot(t5, d5 - d5[0], "o-", color=BLUE, ms=3, lw=1, label="minus offset at 18 °C")
+    ax2.axhline(0, color="#8a8984", lw=0.8)
+    ax2.set_xlabel("tool-flange temperature (°C)")
+    ax2.set_ylabel("afternoon − morning, raw $F_z$ (N)")
+    ax2.legend(loc="lower right")
+    save(fig, "fig4_sessions.png")
+
+
+def main(first: Path, second: Path) -> None:
+    import yaml
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    a, b = cal.load_run(first), cal.load_run(second)
+    c = yaml.safe_load((first / "temperature_calibration.yaml").read_text())
+    fig_temperatures(first)
+    fig_force_vs_temperature(a, c)
+    fig_crossval(c)
+    fig_sessions(a, b)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    main(Path(sys.argv[1]), Path(sys.argv[2]))
