@@ -90,7 +90,7 @@
               The raw reading of the flange force/torque sensor of a UR3e at rest and the tool-flange and joint
               temperatures were recorded in two 90-min trials on one day, T1 and T2, each started after the robot had
               been powered off. In T1 the tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C and the raw z-axis
-              force changed by &minus;84.3&nbsp;N; its change per &deg;C went from &minus;5.95 to &minus;4.23&nbsp;N/&deg;C.
+              force changed by &minus;84.3&nbsp;N. Its change per &deg;C went from &minus;5.95 to &minus;4.23&nbsp;N/&deg;C.
               A quadratic in temperature had the lowest blocked 5-fold cross-validation error over temperature bands,
               0.28&nbsp;N rms. Between the two trials, at equal tool-flange temperature over 16.0&ndash;31.0&nbsp;&deg;C,
               the raw x- and y-axis forces differed by at most 0.19 and 0.42, and the raw z-axis force by up to 3.40.
@@ -119,7 +119,7 @@
       <p>
         The procedure needs a UR e-Series arm with PolyScope/URControl 5.9 or later in Remote Control mode, and a Linux
         computer on the same network with Git, Docker Engine and Docker Compose v2. With the robot prepared as above,
-        the following command runs one trial; replace the address with the robot's.
+        the following command runs one trial. Replace the address with the robot's.
       </p>
       <!-- TODO: replace <repository URL> once the repository is published -->
       <div class="cmd">
@@ -136,7 +136,7 @@
         starts the driver, waits for its connection, asks for confirmation, records 90&nbsp;min, analyses the trial and
         stops all containers. Results are written to <code>data/runs/</code> and <code>data/campaign/</code>. For the next
         trial, shut the control box down for 3&nbsp;h or more and run <code>./replicate.sh</code> again in the same
-        folder; each trial is compared with the first trial of the same day.
+        folder. Each trial is compared with the first trial of the same day.
       </p>
     </div>
   </section>
@@ -154,7 +154,7 @@
           <thead><tr><th>signal</th><th>RTDE field</th><th>note</th></tr></thead>
           <tbody>
             <tr><td>raw force/torque reading</td><td><code>ft_raw_wrench</code></td><td>sensor frame</td></tr>
-            <tr><td>tool-flange temperature</td><td><code>tool_temperature</code></td><td>0.0625&nbsp;&deg;C resolution; 30&nbsp;s trailing mean</td></tr>
+            <tr><td>tool-flange temperature</td><td><code>tool_temperature</code></td><td>0.0625&nbsp;&deg;C resolution, 30&nbsp;s trailing mean</td></tr>
             <tr><td>joint temperatures</td><td><code>joint_temperatures</code></td><td>base to wrist&nbsp;3</td></tr>
           </tbody>
         </table>
@@ -173,7 +173,7 @@
         each call to <code>zero_ftsensor()</code>, so over a 90-min window it contains all the drift since that zero, and its
         value depends on the temperature at which the zero was taken, which differs between trials. The raw reading is
         not changed by the zero, so trials can be compared at equal temperature. In both trials the compensated z-axis
-        force changed by &minus;1.00 per unit change of the raw z-axis reading (r&nbsp;=&nbsp;&minus;1.00); raw z-axis
+        force changed by &minus;1.00 per unit change of the raw z-axis reading (r&nbsp;=&nbsp;&minus;1.00). Raw z-axis
         values are therefore given in N.
       </p>
     </div>
