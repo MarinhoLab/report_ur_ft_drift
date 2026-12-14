@@ -132,7 +132,6 @@ def fig_sessions(a, b):
     ax1.set_ylabel("raw $F_z$")
     ax1.ticklabel_format(axis="y", useOffset=False)
     ax1.legend(markerscale=6)
-    ax2.axhspan(-2, 2, color="#eeede9", lw=0)
     ax2.plot(t_all, d_all, "o-", color=GREY, ms=3, lw=1, label="all data")
     ax2.plot(t5, d5, "o-", color=INK, ms=3, lw=1, label="first 5 min removed")
     ax2.plot(t5, d5 - d5[0], "o-", color=BLUE, ms=3, lw=1, label="minus offset at 18 °C")

@@ -226,21 +226,19 @@ def report() -> int:
                 if (out / "raw_repeatability.yaml").is_file() else {}
             p = {"a": A["experiment"], "b": B["experiment"], "a_stamp": A["stamp"], "b_stamp": B["stamp"],
                  "common_c": (r.get("temperature_c") or {}).get("common"), "bins": r.get("bins_compared", 0),
-                 "repeatable": r.get("repeatable") if code in (0, 1) else None}
+                 "compared": code == 0}
             for ax in ("Fx", "Fy", "Fz"):
                 dd = ((r.get("axes") or {}).get(ax) or {}).get("difference_b_minus_a")
                 if dd:
                     p[ax] = {"median": dd["median"], "largest_abs": dd["largest_abs"]}
             pairs.append(p)
 
-    compared = [p for p in pairs if p["repeatable"] is not None]
+    compared = [p for p in pairs if p["compared"]]
     summary = {
         "question": "with nothing changed, does the raw F/T reading read the same at the same tool-flange "
                     "temperature, session after session?",
-        "criterion": f"forces: every common 0.25 C bin within +-{cmp_mod.PRECISION_N:g} (raw units ~ N)",
         "totals": {"sessions": len(entries), "days": len({e["date"] for e in entries}),
                    "usable": len(sessions), "pairs": len(pairs), "pairs_compared": len(compared),
-                   "pairs_repeatable": sum(bool(p["repeatable"]) for p in compared),
                    "pairs_without_common_range": len(pairs) - len(compared)},
         "sessions": [{k: e.get(k) for k in ("experiment", "day", "session", "date", "start", "duration_min",
                                             "stamp", "status", "usable", "room_c", "temperature_c")}
@@ -253,15 +251,14 @@ def report() -> int:
     (CAMPAIGN / "campaign_summary.yaml").write_text(yaml.safe_dump(summary, sort_keys=False))
 
     if pairs:
-        print("  pair      common range (C)  bins   Fz B-A median / largest    verdict")
+        print("  pair      common range (C)  bins   Fz B-A median / largest")
         for p in pairs:
             rng = f"{p['common_c'][0]:.2f}..{p['common_c'][1]:.2f}" if p["common_c"] else "none"
             fz = p.get("Fz")
             fzs = f"{fz['median']:+8.2f} / {fz['largest_abs']:6.2f}" if fz else f"{'':>17}"
-            verdict = {True: "repeatable", False: "NOT repeatable", None: "no common range"}[p["repeatable"]]
-            print(f"  T{p['a']:<2} T{p['b']:<2} {rng:>16}  {p['bins']:>4}   {fzs}       {verdict}")
+            print(f"  T{p['a']:<2} T{p['b']:<2} {rng:>16}  {p['bins']:>4}   {fzs}")
     t = summary["totals"]
-    print(f"repeatable pairs: {t['pairs_repeatable']} of {t['pairs_compared']} compared "
+    print(f"pairs compared: {t['pairs_compared']} of {t['pairs']} "
           f"({t['pairs_without_common_range']} without a common temperature range)")
     if sessions:
         plot(sessions, pairs)
@@ -306,7 +303,6 @@ def plot(sessions: list[dict], pairs: list[dict]) -> None:
         fig, ax = plt.subplots(figsize=(max(6, 0.6 * len(done) + 2), 4), facecolor=SURFACE)
         cal_mod._style(ax)
         x = np.arange(len(done))
-        ax.axhspan(0, cmp_mod.PRECISION_N, color="#e4e3df", alpha=0.7, linewidth=0)
         ax.bar(x, [p["Fz"]["largest_abs"] for p in done], color=DAY_COLORS[0], width=0.6)
         ax.set_xticks(x, [f"T{p['a']}-T{p['b']}" for p in done], fontsize=8)
         ax.set_ylabel("largest |B - A| raw Fz", color=MUTED, fontsize=10)

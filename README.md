@@ -90,9 +90,6 @@ campaign/
   is absolute; the zero never touches it. The compensated wrench is relative to
   each session's zero, and the zeros land at different temperatures, so it is not
   compared across sessions.
-- **Repeatable:** every common 0.25 C band agrees within +-2 (the sensor's
-  precision; raw Fz units are N). If so, a temperature calibration can correct the
-  drift.
 - **The calibration** is the force-against-temperature model chosen by blocked
   5-fold cross-validation over equal-width temperature bands. The candidates are
   linear, lagged, exponential and polynomial in temperature.

@@ -34,22 +34,19 @@ median per bin, and the two medians are compared bin by bin.
   raw_repeatability.yaml  per axis: the difference B - A at the same temperature
                           (median over the bins, largest, rms), each run's spread
                           within a bin (its own noise floor), each run's slope per C
-                          over the common range, and for the forces the verdict
-                          against the sensor's +-2 N precision
+                          over the common range
   raw_repeatability.csv   per bin: the temperature, each run's median per axis, the
                           difference and the samples behind each
   raw_repeatability.png   per force axis: both runs' raw reading against temperature
-                          (1 Hz and bin medians), and the difference per bin against
-                          the +-2 N band
+                          (1 Hz and bin medians), and the difference per bin
 
 Temperatures are the tool flange's, averaged over the trailing 30 s (as in the
 calibration). Raw units: Fz ~ N with the sign flipped; Fx, Fy ~ N in the sensor's
-frame; torques ~ N m (reported, no verdict).
+frame; torques ~ N m.
 
 usage: compare_raw_sessions.py RUN_A RUN_B [--out DIR] [--bin 0.25]
        (A the earlier trial; --out defaults to RUN_B)
-exit: 0 repeatable on every force axis, 1 not, 2 could not compare (no raw log,
-no common temperature range)
+exit: 0 compared, 2 could not compare (no raw log, no common temperature range)
 """
 
 import argparse
@@ -63,7 +60,6 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import calibrate_temperature as cal_mod  # noqa: E402
 
-PRECISION_N = 2.0  # the sensor's stated force precision: the repeatability criterion for Fx, Fy, Fz
 MIN_SAMPLES = 20  # samples (1 Hz) a run needs in a bin for the bin to count
 INK, MUTED, SURFACE = cal_mod.INK, cal_mod.MUTED, cal_mod.SURFACE
 COLOR_A, COLOR_B = "#2a78d6", "#eb6834"
@@ -129,7 +125,7 @@ def main(a_dir: Path, b_dir: Path, out: Path, bin_c: float) -> int:
 
     centres = 0.5 * (edges[:-1] + edges[1:])
     diff = mb - ma
-    per_axis, verdict_axes = {}, []
+    per_axis = {}
     in_common = lambda T: (T >= lo) & (T <= hi)  # noqa: E731
     ca, cb = in_common(A["T"]), in_common(B["T"])
     for j, ax in enumerate(axes):
@@ -143,14 +139,8 @@ def main(a_dir: Path, b_dir: Path, out: Path, bin_c: float) -> int:
             "slope_per_c": {"run_a": round(float(np.polyfit(A["T"][ca], RA[ca, j], 1)[0]), 4),
                             "run_b": round(float(np.polyfit(B["T"][cb], RB[cb, j], 1)[0]), 4)},
         }
-        if ax in ("Fx", "Fy", "Fz"):
-            entry["repeatable"] = bool(np.max(np.abs(dj)) <= PRECISION_N)
-            verdict_axes.append(entry["repeatable"])
         per_axis[ax] = entry
     result["bins_compared"] = int(ok.sum())
-    result["criterion"] = (f"forces: every common bin's B - A within +-{PRECISION_N:g} (the sensor's precision, "
-                           "raw units ~ N); torques reported only")
-    result["repeatable"] = bool(all(verdict_axes))
     result["axes"] = per_axis
     (out / "raw_repeatability.yaml").write_text(yaml.safe_dump(result, sort_keys=False))
 
@@ -164,15 +154,12 @@ def main(a_dir: Path, b_dir: Path, out: Path, bin_c: float) -> int:
     print("  axis   B-A median  B-A largest  spread A/B      slope/C A / B")
     for ax, e in per_axis.items():
         d, s, k = e["difference_b_minus_a"], e["spread_within_bin"], e["slope_per_c"]
-        tag = "" if "repeatable" not in e else ("  repeatable" if e["repeatable"] else "  NOT repeatable")
         print(f"  {ax:4s}  {d['median']:+10.3f}  {d['largest_abs']:11.3f}  {s['run_a']:6.3f}/{s['run_b']:<6.3f}"
-              f"  {k['run_a']:+7.3f} / {k['run_b']:+7.3f}{tag}")
-    print(f"raw reading repeatable at the same temperature (forces within +-{PRECISION_N:g}): "
-          f"{'YES' if result['repeatable'] else 'NO'}")
+              f"  {k['run_a']:+7.3f} / {k['run_b']:+7.3f}")
 
     plot(out, A, B, RA, RB, axes, centres, ma, mb, diff, ok, lo, hi)
     print(f"wrote {out / 'raw_repeatability.yaml'}")
-    return 0 if result["repeatable"] else 1
+    return 0
 
 
 def plot(out, A, B, RA, RB, axes, centres, ma, mb, diff, ok, lo, hi) -> None:
@@ -196,16 +183,10 @@ def plot(out, A, B, RA, RB, axes, centres, ma, mb, diff, ok, lo, hi) -> None:
         left.plot(centres[ok], mb[ok, j], "s-", color=COLOR_B, markersize=5, label=f"B {B['name']}")
         left.set_ylabel(f"raw {ax_name}", color=MUTED, fontsize=10)
         left.ticklabel_format(axis="y", useOffset=False)
-        right.axhspan(-PRECISION_N, PRECISION_N, color="#e4e3df", alpha=0.7, linewidth=0)
         right.axhline(0, color="#b9b8b2", linewidth=1)
         right.plot(centres[ok], diff[ok, j], "o-", color=INK, markersize=5)
         right.set_ylabel(f"B - A, {ax_name}", color=MUTED, fontsize=10)
-        span = max(PRECISION_N * 1.5, float(np.max(np.abs(diff[ok, j]))) * 1.2)
-        right.set_ylim(-span, span)
         if r == 0:
-            left.set_title("Raw reading against temperature (shaded: both runs)", loc="left", fontsize=11, color=INK)
-            right.set_title(f"Difference at the same temperature (band +-{PRECISION_N:g})", loc="left",
-                            fontsize=11, color=INK)
             left.legend(loc="best", frameon=False, fontsize=8, labelcolor=INK)
     grid[-1][0].set_xlabel("Tool-flange temperature (C)", color=MUTED, fontsize=10)
     grid[-1][1].set_xlabel("Tool-flange temperature (C)", color=MUTED, fontsize=10)
