@@ -72,9 +72,9 @@
     <div class="container is-max-desktop">
       <div class="hero-body">
         <figure class="fig">
-          <img src="static/figures/fig2_force_vs_temperature.png" alt="Compensated Fz against tool-flange temperature, with a quadratic fit">
-          <figcaption>Compensated F<sub>z</sub> of a UR3e at rest against the tool-flange temperature during a 90-min
-            cold start, zeroed at t&nbsp;=&nbsp;0. Quadratic fit in black.</figcaption>
+          <img src="static/figures/fig2_force_vs_temperature.png" alt="Raw Fz against tool-flange temperature, with a quadratic fit">
+          <figcaption>Raw z-axis reading of the UR3e flange sensor at rest against the tool-flange temperature,
+            T1 (90&nbsp;min from a cold start). Quadratic fit in black.</figcaption>
         </figure>
       </div>
     </div>
@@ -87,15 +87,15 @@
           <h2 class="title is-3">Abstract</h2>
           <div class="content has-text-justified">
             <p>
-              A UR3e was recorded at rest in two 90-min trials on one day, T1 and T2, each started after the robot had been
-              powered off: the compensated wrench, the raw sensor reading, and the tool-flange and joint temperatures.
-              In T1 the tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C and the compensated
-              z-axis force reached +84.3&nbsp;N relative to the zero; its change per &deg;C decreased from 5.95 to
-              4.23&nbsp;N/&deg;C. A quadratic in temperature had the lowest blocked 5-fold cross-validation error over
-              temperature bands, 0.28&nbsp;N rms. Between the two trials, at equal tool-flange temperature over
-              16.0&ndash;31.0&nbsp;&deg;C, the raw x- and y-axis forces differed by at most 0.19 and 0.42, and the raw
-              z-axis force by up to 3.40. Excluding the first 5&nbsp;min of each trial, the z-axis difference was
-              1.72&ndash;3.40, and within &plusmn;1.63 after subtracting its value at 18&nbsp;&deg;C.
+              A UR3e was recorded at rest in two 90-min trials on one day, T1 and T2, each started after the robot had
+              been powered off: the raw reading of the flange force/torque sensor and the tool-flange and joint
+              temperatures. In T1 the tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C and the raw z-axis
+              force changed by &minus;84.3&nbsp;N; its change per &deg;C went from &minus;5.95 to &minus;4.23&nbsp;N/&deg;C.
+              A quadratic in temperature had the lowest blocked 5-fold cross-validation error over temperature bands,
+              0.28&nbsp;N rms. Between the two trials, at equal tool-flange temperature over 16.0&ndash;31.0&nbsp;&deg;C,
+              the raw x- and y-axis forces differed by at most 0.19 and 0.42, and the raw z-axis force by up to 3.40.
+              Excluding the first 5&nbsp;min of each trial, the z-axis difference was 1.72&ndash;3.40, and within
+              &plusmn;1.63 after subtracting its value at 18&nbsp;&deg;C.
             </p>
           </div>
         </div>
@@ -150,16 +150,15 @@
       <h2 class="title is-3">2. Setup</h2>
       <p>
         UR3e, PolyScope/URControl 5.21, powered, brakes released, no program running, tool not in contact. No motion
-        was commanded during a trial. Signals were read with <code>sas_robot_driver_ur</code> over RTDE:
+        was commanded during a trial. Signals were read with <code>sas_robot_driver_ur</code> over RTDE at 1&nbsp;Hz:
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>signal</th><th>RTDE field</th><th>rate</th><th>note</th></tr></thead>
+          <thead><tr><th>signal</th><th>RTDE field</th><th>note</th></tr></thead>
           <tbody>
-            <tr><td>compensated wrench</td><td><code>actual_TCP_force</code></td><td>20&nbsp;Hz</td><td>payload removed; <code>zero_ftsensor()</code> at t&nbsp;=&nbsp;0</td></tr>
-            <tr><td>raw reading</td><td><code>ft_raw_wrench</code></td><td>1&nbsp;Hz</td><td>not payload-compensated; not affected by the zero</td></tr>
-            <tr><td>tool-flange temperature</td><td><code>tool_temperature</code></td><td>1&nbsp;Hz</td><td>0.0625&nbsp;&deg;C resolution; 30&nbsp;s trailing mean</td></tr>
-            <tr><td>joint temperatures</td><td><code>joint_temperatures</code></td><td>1&nbsp;Hz</td><td>base to wrist&nbsp;3</td></tr>
+            <tr><td>raw force/torque reading</td><td><code>ft_raw_wrench</code></td><td>sensor frame</td></tr>
+            <tr><td>tool-flange temperature</td><td><code>tool_temperature</code></td><td>0.0625&nbsp;&deg;C resolution; 30&nbsp;s trailing mean</td></tr>
+            <tr><td>joint temperatures</td><td><code>joint_temperatures</code></td><td>base to wrist&nbsp;3</td></tr>
           </tbody>
         </table>
       </div>
@@ -173,8 +172,12 @@
         </table>
       </div>
       <p>
-        Trials are compared on the raw reading, which the zero does not change. On both trials the change in
-        compensated F<sub>z</sub> per change in raw F<sub>z</sub> was &minus;1.00 (r&nbsp;=&nbsp;&minus;1.00).
+        The compensated wrench reported by the controller (<code>actual_TCP_force</code>) is not used. It is reset by
+        each call to <code>zero_ftsensor()</code>: over a 90-min window it contains all the drift since that zero, and its
+        value depends on the temperature at which the zero was taken, which differs between trials. The raw reading is
+        not changed by the zero, so trials can be compared at equal temperature. In both trials the compensated z-axis
+        force changed by &minus;1.00 per unit change of the raw z-axis reading (r&nbsp;=&nbsp;&minus;1.00); raw z-axis
+        values are therefore given in N.
       </p>
     </div>
   </section>
@@ -187,31 +190,30 @@
         <figcaption>Tool-flange and joint temperatures, T1 (30&nbsp;s trailing mean).</figcaption>
       </figure>
       <p>
-        After 90&nbsp;min the compensated wrench relative to the zero was F<sub>x</sub> &minus;7.90, F<sub>y</sub>
-        &minus;3.03 and F<sub>z</sub> +84.29&nbsp;N (10&nbsp;s medians). The mean F<sub>z</sub> rate was 0.93&nbsp;N/min (last 3&nbsp;min against the first
-        3&nbsp;min) and 0.35&nbsp;N/min over the last 10&nbsp;min. One-second noise was 0.06&ndash;0.08&nbsp;N.
+        Over 90&nbsp;min the raw reading changed by +5.85 (x), &minus;6.08 (y) and &minus;84.34&nbsp;N (z), from 10&nbsp;s
+        medians at the start and the end.
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
           <thead><tr><th>window</th><th>dT/dt, tool flange (&deg;C/min)</th><th>dF<sub>z</sub>/dt (N/min)</th><th>dF<sub>z</sub>/dT (N/&deg;C)</th><th>joint spread (&deg;C)</th></tr></thead>
           <tbody>
-            <tr><td>0&ndash;10 min</td><td>0.291</td><td>1.730</td><td>5.95</td><td>3.2</td></tr>
-            <tr><td>10&ndash;20</td><td>0.266</td><td>1.539</td><td>5.78</td><td>5.0</td></tr>
-            <tr><td>20&ndash;30</td><td>0.233</td><td>1.315</td><td>5.64</td><td>6.5</td></tr>
-            <tr><td>30&ndash;40</td><td>0.199</td><td>1.033</td><td>5.18</td><td>7.5</td></tr>
-            <tr><td>40&ndash;50</td><td>0.170</td><td>0.835</td><td>4.91</td><td>8.8</td></tr>
-            <tr><td>50&ndash;60</td><td>0.141</td><td>0.688</td><td>4.87</td><td>9.5</td></tr>
-            <tr><td>60&ndash;70</td><td>0.120</td><td>0.535</td><td>4.47</td><td>10.0</td></tr>
-            <tr><td>70&ndash;80</td><td>0.100</td><td>0.430</td><td>4.29</td><td>10.8</td></tr>
-            <tr><td>80&ndash;90</td><td>0.083</td><td>0.352</td><td>4.23</td><td>11.0</td></tr>
+            <tr><td>0&ndash;10 min</td><td>0.291</td><td>&minus;1.730</td><td>&minus;5.95</td><td>3.2</td></tr>
+            <tr><td>10&ndash;20</td><td>0.266</td><td>&minus;1.540</td><td>&minus;5.79</td><td>5.0</td></tr>
+            <tr><td>20&ndash;30</td><td>0.233</td><td>&minus;1.315</td><td>&minus;5.63</td><td>6.5</td></tr>
+            <tr><td>30&ndash;40</td><td>0.199</td><td>&minus;1.032</td><td>&minus;5.18</td><td>7.5</td></tr>
+            <tr><td>40&ndash;50</td><td>0.170</td><td>&minus;0.835</td><td>&minus;4.91</td><td>8.8</td></tr>
+            <tr><td>50&ndash;60</td><td>0.141</td><td>&minus;0.687</td><td>&minus;4.87</td><td>9.5</td></tr>
+            <tr><td>60&ndash;70</td><td>0.120</td><td>&minus;0.535</td><td>&minus;4.47</td><td>10.0</td></tr>
+            <tr><td>70&ndash;80</td><td>0.100</td><td>&minus;0.431</td><td>&minus;4.29</td><td>10.8</td></tr>
+            <tr><td>80&ndash;90</td><td>0.083</td><td>&minus;0.352</td><td>&minus;4.23</td><td>11.0</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        From the first to the last window, dT/dt decreased by a factor of 3.5 and dF<sub>z</sub>/dT by a factor of
-        1.4, while the spread of joint temperatures increased from 3.2 to 11.0&nbsp;&deg;C. A first-order lag between
-        the tool-flange temperature and F<sub>z</sub> was fitted with time constant 0.25&nbsp;min, the lower limit of the
-        search grid.
+        Raw z-axis reading. From the first to the last window, dT/dt decreased by a factor of 3.5 and
+        |dF<sub>z</sub>/dT| by a factor of 1.4, while the spread of joint temperatures increased from 3.2 to
+        11.0&nbsp;&deg;C. A first-order lag between the tool-flange temperature and F<sub>z</sub> was fitted with time
+        constant 0.25&nbsp;min, the lower limit of the search grid.
       </p>
     </div>
   </section>
@@ -220,15 +222,15 @@
     <div class="container is-max-desktop content">
       <h2 class="title is-3">4. Model selection</h2>
       <p>
-        Linear, first-order-lag, exponential, quadratic and cubic models of the wrench against the tool-flange
-        temperature were fitted to T1. They were compared by blocked 5-fold cross-validation: the
-        temperature range was divided into five bands of equal width (3.2&nbsp;&deg;C), and each band was predicted by
-        the model fitted to the other four. The model with the lowest F<sub>z</sub> rms error was selected, or a model
-        with fewer parameters within 10&nbsp;% of it.
+        Linear, first-order-lag, exponential, quadratic and cubic models of the raw reading against the tool-flange
+        temperature were fitted to T1. They were compared by blocked 5-fold cross-validation: the temperature range was
+        divided into five bands of equal width (3.2&nbsp;&deg;C), and each band was predicted by the model fitted to the
+        other four. The model with the lowest z-axis rms error was selected, or a model with fewer parameters within
+        10&nbsp;% of it.
       </p>
       <figure class="fig">
         <img src="static/figures/fig3_crossvalidation.png" alt="Cross-validation error per held-out temperature band for four models" loading="lazy">
-        <figcaption>F<sub>z</sub> rms error on each held-out band. The lag model coincided with the linear model
+        <figcaption>Raw F<sub>z</sub> rms error on each held-out band. The lag model coincided with the linear model
           and is not shown.</figcaption>
       </figure>
       <div class="table-scroll">
@@ -237,17 +239,18 @@
           <tbody>
             <tr><td>linear</td><td>4.19</td><td>0.70</td><td>1.97</td><td>1.46</td><td>3.58</td><td>2.80</td></tr>
             <tr><td>exponential</td><td>0.83</td><td>0.40</td><td>0.17</td><td>0.14</td><td>0.98</td><td>0.67</td></tr>
-            <tr><td>quadratic</td><td>0.53</td><td>0.23</td><td>0.16</td><td>0.12</td><td>0.28</td><td><strong>0.28</strong></td></tr>
+            <tr><td>quadratic</td><td>0.53</td><td>0.23</td><td>0.17</td><td>0.12</td><td>0.28</td><td><strong>0.28</strong></td></tr>
             <tr><td>cubic</td><td>0.47</td><td>0.14</td><td>0.22</td><td>0.19</td><td>0.61</td><td>0.42</td></tr>
           </tbody>
         </table>
       </div>
-      <p>F<sub>z</sub> rms error in N. Selected: quadratic,</p>
-      <div class="eq">F<sub>z</sub>(T) &minus; F<sub>z</sub>(T<sub>0</sub>) = 6.478&nbsp;&Delta;T &minus; 0.07119&nbsp;&Delta;T&sup2; &nbsp;[N], &nbsp;&Delta;T = T &minus; 15.03&nbsp;&deg;C,</div>
+      <p>Raw F<sub>z</sub> rms error in N. Selected: quadratic,</p>
+      <div class="eq">F<sub>z</sub>(T) = 24921.00 &minus; 6.478&nbsp;&Delta;T + 0.07117&nbsp;&Delta;T&sup2; &nbsp;[raw], &nbsp;&Delta;T = T &minus; 15.03&nbsp;&deg;C,</div>
       <p>
-        with fit residual 0.18&nbsp;N rms. Its cross-validation error on F<sub>x</sub> and F<sub>y</sub> was 0.09 and
-        0.09&nbsp;N rms. Below 16&nbsp;&deg;C the F<sub>z</sub> residual had median +0.41&nbsp;N and maximum +1.05&nbsp;N.
-        At 17.7&nbsp;&deg;C the residual changed from &minus;0.48 to +0.17&nbsp;N (medians over 0.25&nbsp;&deg;C either side).
+        with fit residual 0.18&nbsp;N rms. Its cross-validation error on the x and y axes was 0.09 and 0.09 rms. Below
+        16&nbsp;&deg;C the z-axis residual had median &minus;0.41&nbsp;N and minimum &minus;1.05&nbsp;N. At
+        17.7&nbsp;&deg;C the residual changed from +0.47 to &minus;0.17&nbsp;N (medians over 0.25&nbsp;&deg;C either
+        side).
       </p>
     </div>
   </section>

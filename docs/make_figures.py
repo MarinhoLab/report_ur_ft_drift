@@ -75,35 +75,38 @@ def fig_temperatures(a):
 
 
 def fig_force_vs_temperature(d, c):
-    z = fz_index(d)
-    m = c["candidates"]["poly2_T"]
-    fitted = {"theta": m["theta"], "coef": {a: [m["intercepts"][a], *m["coefficients"][a]] for a in m["coefficients"]}}
-    names = [cal.AXES[i] for i in d["axes"]]
-    p = cal.predict("poly2_T", d, fitted, names, with_intercept=True)[:, z]
+    """Raw Fz against the tool-flange temperature, with the quadratic fitted to the raw reading."""
+    z = fz_index(d, raw=True)
+    m = c["raw"]["candidates"]["poly2_T"]
+    names = [cal.AXES[i] for i in d["raw_axes"] if cal.AXES[i] in m["coefficients"]]
+    fitted = {"theta": m["theta"], "coef": {a: [m["intercepts"][a], *m["coefficients"][a]] for a in names}}
+    p = cal.predict("poly2_T", d, fitted, names, with_intercept=True)[:, names.index("Fz")]
     o = np.argsort(d["T"])
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
-    ax.plot(d["T"], d["W"][:, z], ".", color=BLUE, ms=2, alpha=0.5, label="measured")
+    ax.plot(d["T"], d["R"][:, z], ".", color=BLUE, ms=2, alpha=0.5, label="measured")
     ax.plot(d["T"][o], p[o], color=INK, lw=1.5, label="quadratic fit")
     ax.set_xlabel("tool-flange temperature (°C)")
-    ax.set_ylabel("$F_z$ (N)")
-    ax.legend(loc="upper left", markerscale=6)
+    ax.set_ylabel("raw $F_z$")
+    ax.ticklabel_format(axis="y", useOffset=False)
+    ax.legend(loc="upper right", markerscale=6)
     save(fig, "fig2_force_vs_temperature.png")
 
 
 def fig_crossval(c):
-    cv = c["cross_validation"]
-    bands = cv["folds_tool_c"]
+    """Cross-validation error of the raw-reading models per held-out temperature band."""
+    bands = c["cross_validation"]["folds_tool_c"]
+    cv = c["raw"]["cross_validation"]
     models = [("linear_T", "linear", GREY), ("exp_T", "exponential", GREEN), ("poly2_T", "quadratic", INK),
               ("poly3_T", "cubic", ORANGE)]
     x = np.arange(len(bands))
     w = 0.2
     fig, ax = plt.subplots(figsize=(6.4, 3.2))
     for k, (m, label, col) in enumerate(models):
-        ax.bar(x + (k - 1.5) * w, cv["models"][m]["fold_rms"]["Fz"], w * 0.9, color=col, label=label)
+        ax.bar(x + (k - 1.5) * w, cv[m]["fold_rms"]["Fz"], w * 0.9, color=col, label=label)
     ax.set_xticks(x, [f"{lo:.0f}–{hi:.0f}" for lo, hi in bands])
     ax.set_xlabel("held-out band, tool-flange temperature (°C)")
-    ax.set_ylabel("$F_z$ rms error (N)")
-    ax.set_ylim(0, 1.25 * max(max(cv["models"][m]["fold_rms"]["Fz"]) for m, _, _ in models))
+    ax.set_ylabel("raw $F_z$ rms error")
+    ax.set_ylim(0, 1.25 * max(max(cv[m]["fold_rms"]["Fz"]) for m, _, _ in models))
     ax.legend(ncol=4, loc="upper center")
     ax.grid(axis="x", visible=False)
     save(fig, "fig3_crossvalidation.png")
