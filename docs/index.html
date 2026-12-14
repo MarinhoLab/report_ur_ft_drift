@@ -85,15 +85,14 @@
           <div class="content has-text-justified">
             <p>
               A UR3e was recorded at rest in two 90-min sessions on one day, each started after the robot had been
-              powered off: the compensated wrench (RTDE <code>actual_TCP_force</code>), the raw sensor reading
-              (<code>ft_raw_wrench</code>), and the tool-flange and joint temperatures. In the first session the
-              tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C and the compensated F<sub>z</sub> reached
-              +84.3&nbsp;N relative to the zero; the change in F<sub>z</sub> per &deg;C decreased from 5.95 to 4.23&nbsp;N/&deg;C. A quadratic
-              in temperature had the lowest blocked 5-fold cross-validation error over temperature bands, 0.28&nbsp;N rms.
-              Between the two sessions, at equal tool-flange temperature over 16.0&ndash;31.0&nbsp;&deg;C, raw
-              F<sub>x</sub> and F<sub>y</sub> differed by at most 0.19 and 0.42, and raw F<sub>z</sub> by up to 3.40.
-              Excluding the first 5&nbsp;min of each session, the F<sub>z</sub> difference was 1.77&ndash;3.40, and
-              within &plusmn;1.63 after subtracting its value at 18&nbsp;&deg;C.
+              powered off: the compensated wrench, the raw sensor reading, and the tool-flange and joint temperatures.
+              In the first session the tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C and the compensated
+              z-axis force reached +84.3&nbsp;N relative to the zero; its change per &deg;C decreased from 5.95 to
+              4.23&nbsp;N/&deg;C. A quadratic in temperature had the lowest blocked 5-fold cross-validation error over
+              temperature bands, 0.28&nbsp;N rms. Between the two sessions, at equal tool-flange temperature over
+              16.0&ndash;31.0&nbsp;&deg;C, the raw x- and y-axis forces differed by at most 0.19 and 0.42, and the raw
+              z-axis force by up to 3.40. Excluding the first 5&nbsp;min of each session, the z-axis difference was
+              1.72&ndash;3.40, and within &plusmn;1.63 after subtracting its value at 18&nbsp;&deg;C.
             </p>
           </div>
         </div>
