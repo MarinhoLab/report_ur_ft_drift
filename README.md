@@ -133,7 +133,8 @@ the sas image, the analysis can move into it.
 
 ## Status
 
-A preview, meant to move into `sas_robot_driver_ur`. Tested: `docker compose
+Repository: https://github.com/MarinhoLab/report_ur_ft_drift. A preview, meant to move into
+`sas_robot_driver_ur`. Tested: `docker compose
 config`, and the analysis service on two real UR3e trials (T1 and T2, both cold
 starts). **Not yet tested on a robot from this folder:** the
 `ur_driver` service and the recorder. They repeat what an earlier set of scripts
