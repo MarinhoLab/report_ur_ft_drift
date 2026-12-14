@@ -1,0 +1,116 @@
+# Copyright (c) 2026 Murilo Marques Marinho
+#
+#    This file is part of sas_ur_ft_drift.
+#
+#    sas_ur_ft_drift is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU Lesser General Public License as published by
+#    the Free Software Foundation, either version 3 of the License, or
+#    (at your option) any later version.
+#
+#    sas_ur_ft_drift is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU Lesser General Public License for more details.
+#
+#    You should have received a copy of the GNU Lesser General Public License
+#    along with sas_ur_ft_drift.  If not, see <https://www.gnu.org/licenses/>.
+#
+# ################################################################
+#
+#   Author: Murilo M. Marinho
+#
+# ################################################################
+#
+# sas_ur_ft_drift - thermal drift of a UR e-Series flange force/torque sensor at rest.
+#
+# With the arm powered and idle and NOTHING moving it, records the compensated
+# wrench (RTDE actual_TCP_force), the sensor's raw reading (ft_raw_wrench) and the
+# tool-flange and joint temperatures; then fits the force against temperature and
+# compares sessions at the same temperature. No motion is ever commanded.
+#
+#   cp .env.example .env                  # robot IP, name, data folder, ...
+#   docker compose up -d ur_driver        # arm powered on, brakes released, idle
+#   docker compose run --rm recorder      # one session (asks y before it starts)
+#   docker compose run --rm analysis      # analyse the latest session, update the campaign
+#   docker compose down
+#
+# README.md has the protocol (cold starts, sessions, what the outputs mean).
+name: sas_ur_ft_drift
+
+services:
+  # The sas UR driver: publishes the compensated wrench on /<ROBOT_NAME>, the raw
+  # F/T reading on /<ROBOT_NAME>/raw and the temperatures (URTemperatureServer).
+  # Needs an output recipe with joint_temperatures and ft_raw_wrench (the
+  # driver's packaged rtde_output_recipe_5_21.txt; URControl >= 5.9).
+  ur_driver:
+    image: murilomarinho/sas:jazzy # floating tag on purpose: must work with the latest
+    network_mode: host # reverse connection from the robot
+    stop_signal: SIGINT
+    stop_grace_period: 1m
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      FASTDDS_BUILTIN_TRANSPORTS: UDPv4
+      ROBOT_NAME: ${ROBOT_NAME:-ur_1}
+      ROBOT_IP: ${ROBOT_IP:?set ROBOT_IP in .env}
+      CALIBRATION_CHECKSUM: ${CALIBRATION_CHECKSUM:-}
+    cap_add:
+      - SYS_NICE # PREEMPT_RT
+    ulimits:
+      rtprio: 99
+      rttime: -1
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config:/config:ro
+    command: ["bash", "/config/start_driver.sh"]
+
+  # One session: optional zero on the robot, then the wrench at RATE_HZ and the
+  # temperatures + raw + compensated wrench at 1 Hz for MINUTES, into
+  # DATA_DIR/runs/<stamp>/. Interactive (docker compose run): asks y first.
+  recorder:
+    image: murilomarinho/sas:jazzy
+    profiles: [record]
+    depends_on: [ur_driver]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}" # files in DATA_DIR belong to you, not root
+    network_mode: host
+    stdin_open: true
+    tty: true
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      FASTDDS_BUILTIN_TRANSPORTS: UDPv4
+      ROBOT_NAME: ${ROBOT_NAME:-ur_1}
+      MINUTES: ${MINUTES:-90}
+      RATE_HZ: ${RATE_HZ:-20}
+      ZERO: ${ZERO:-yes} # no: keep the robot's offset (and brakes-on runs, which cannot zero)
+      SESSION: ${SESSION:-auto} # auto (morning/afternoon by the clock) | morning | afternoon | cooldown | other
+      NOTE: ${NOTE:-}
+      ROOM_C: ${ROOM_C:-}
+      ASSUME_YES: ${ASSUME_YES:-no} # yes: no confirmation prompt (unattended runs)
+      SAS_IMAGE: murilomarinho/sas:jazzy
+      HOME: /tmp
+      ROS_LOG_DIR: /tmp/ros_log
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./recorder:/recorder:ro
+      - ${DATA_DIR:-./data}:/data
+    command: ["bash", "-c", "source /opt/ros/jazzy/setup.bash && exec python3 /recorder/ft_drift_recorder.py"]
+
+  # Offline: analyse a session (RUN=<stamp>, default the latest) and update the
+  # campaign - per-run drift and temperature figures; the day's first session
+  # fits the force-temperature calibration; later ones are compared with it at the
+  # same temperatures (raw reading); every pair of sessions in the campaign report.
+  # Its own image: the sas image's matplotlib is broken by a pip numpy 2 over
+  # Ubuntu's numpy-1 matplotlib.
+  analysis:
+    build: ./analysis
+    profiles: [analysis]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}" # files in DATA_DIR belong to you, not root
+    environment:
+      HOME: /tmp
+      MPLCONFIGDIR: /tmp/matplotlib
+      RUN: ${RUN:-}
+      CAMPAIGN_DIR: /data/campaign
+      MPLBACKEND: Agg
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${DATA_DIR:-./data}:/data
+    command: ["bash", "/app/analyze.sh"]
