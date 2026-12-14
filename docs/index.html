@@ -22,6 +22,9 @@
     .table-scroll { overflow-x: auto; margin: 1rem 0; }
     .table-scroll table { font-variant-numeric: tabular-nums; font-size: 0.95rem; }
     .table-scroll th { white-space: nowrap; }
+    .cmd { position: relative; }
+    .cmd pre { padding-right: 6.5rem; }
+    .cmd .copy-bibtex-btn { position: absolute; top: 0.6rem; right: 0.6rem; }
     .eq { text-align: center; font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
           background: #f4f3ef; padding: 0.8rem; border-radius: 6px; margin: 1rem 0; }
   </style>
@@ -123,7 +126,15 @@
         the address with the robot's and run:
       </p>
       <!-- TODO: replace <repository URL> once the repository is published -->
-      <pre><code>git clone &lt;repository URL&gt; report_ur_ft_drift &amp;&amp; cd report_ur_ft_drift &amp;&amp; ROBOT_IP=192.168.0.5 ./replicate.sh</code></pre>
+      <div class="cmd">
+        <pre id="replicate-cmd"><code>git clone &lt;repository URL&gt; report_ur_ft_drift \
+  &amp;&amp; cd report_ur_ft_drift \
+  &amp;&amp; ROBOT_IP=192.168.0.5 ./replicate.sh</code></pre>
+        <button class="copy-bibtex-btn" onclick="copyText('replicate-cmd', this)" title="Copy the command">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
       <p>
         The first run downloads <code>murilomarinho/sas:jazzy</code> and builds the analysis image. The script then
         starts the driver, waits for its connection, asks for confirmation, records 90&nbsp;min, analyses the trial and
@@ -293,7 +304,7 @@
     <div class="container is-max-desktop content">
       <div class="bibtex-header">
         <h2 class="title">BibTeX</h2>
-        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+        <button class="copy-bibtex-btn" onclick="copyText('bibtex-code', this)" title="Copy BibTeX to clipboard">
           <i class="fas fa-copy"></i>
           <span class="copy-text">Copy</span>
         </button>
@@ -330,11 +341,9 @@
 </footer>
 
 <script>
-  function copyBibTeX() {
-    const el = document.getElementById('bibtex-code');
-    const button = document.querySelector('.copy-bibtex-btn');
+  function copyText(id, button) {
     const label = button.querySelector('.copy-text');
-    navigator.clipboard.writeText(el.textContent).then(function () {
+    navigator.clipboard.writeText(document.getElementById(id).textContent).then(function () {
       button.classList.add('copied');
       label.textContent = 'Copied';
       setTimeout(function () { button.classList.remove('copied'); label.textContent = 'Copy'; }, 2000);
