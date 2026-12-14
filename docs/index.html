@@ -118,15 +118,18 @@
         </ul>
       </div>
       <p>
-        Requirements: UR e-Series with URControl &ge;&nbsp;5.9 set up for external control, Docker with compose v2,
-        and the <code>murilomarinho/sas:jazzy</code> image. In the repository folder:
+        Requirements: a UR e-Series arm with PolyScope/URControl 5.9 or later, in Remote Control mode; a Linux computer
+        on the same network with Git, Docker Engine and Docker Compose v2. With the robot prepared as above, replace
+        the address with the robot's and run:
       </p>
-      <pre><code>ROBOT_IP=192.168.0.5 ./replicate.sh</code></pre>
+      <!-- TODO: replace <repository URL> once the repository is published -->
+      <pre><code>git clone &lt;repository URL&gt; report_ur_ft_drift &amp;&amp; cd report_ur_ft_drift &amp;&amp; ROBOT_IP=192.168.0.5 ./replicate.sh</code></pre>
       <p>
-        The command starts the driver, waits for the connection, asks for confirmation, records 90&nbsp;min, analyses the
-        trial and stops all containers. The robot address is stored in <code>.env</code> on the first run; later runs
-        need only <code>./replicate.sh</code>. Results are written to <code>data/</code>. The figures on this page are
-        produced by <code>docs/make_figures.py</code> from two trial folders.
+        The first run downloads <code>murilomarinho/sas:jazzy</code> and builds the analysis image. The script then
+        starts the driver, waits for its connection, asks for confirmation, records 90&nbsp;min, analyses the trial and
+        stops all containers. Results are written to <code>data/runs/</code> and <code>data/campaign/</code>. For the next
+        trial, shut the control box down for 3&nbsp;h or more and run <code>./replicate.sh</code> again in the same
+        folder; each trial is compared with the first trial of the same day.
       </p>
     </div>
   </section>
