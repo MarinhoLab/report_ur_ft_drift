@@ -87,9 +87,9 @@
           <h2 class="title is-3">Abstract</h2>
           <div class="content has-text-justified">
             <p>
-              A UR3e was recorded at rest in two 90-min trials on one day, T1 and T2, each started after the robot had
-              been powered off: the raw reading of the flange force/torque sensor and the tool-flange and joint
-              temperatures. In T1 the tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C and the raw z-axis
+              The raw reading of the flange force/torque sensor of a UR3e at rest and the tool-flange and joint
+              temperatures were recorded in two 90-min trials on one day, T1 and T2, each started after the robot had
+              been powered off. In T1 the tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C and the raw z-axis
               force changed by &minus;84.3&nbsp;N; its change per &deg;C went from &minus;5.95 to &minus;4.23&nbsp;N/&deg;C.
               A quadratic in temperature had the lowest blocked 5-fold cross-validation error over temperature bands,
               0.28&nbsp;N rms. Between the two trials, at equal tool-flange temperature over 16.0&ndash;31.0&nbsp;&deg;C,
@@ -111,19 +111,15 @@
         No motion is commanded, but the arm is powered with the brakes released for 90&nbsp;min.
       </div>
       <div class="notification is-warning is-light">
-        <strong>Robot state before starting:</strong>
-        <ul>
-          <li>powered off, with the control box shut down, for 3&nbsp;h or more before the trial;</li>
-          <li>then powered on from the pendant, brakes released, no program running;</li>
-          <li>tool at rest and not in contact with anything; the tool cable not touching anything that moves;</li>
-          <li>between trials to be compared: same tool, same payload setting, same pose, nothing changed;</li>
-          <li>no other program or driver connected to the robot.</li>
-        </ul>
+        Before each trial, the robot is powered off with the control box shut down for 3&nbsp;h or more, then powered on
+        from the pendant with the brakes released and no program running. The tool is at rest and not in contact with
+        anything, and the tool cable does not touch anything that moves. Trials to be compared use the same tool, payload
+        setting and pose, with nothing else changed, and no other program or driver is connected to the robot.
       </div>
       <p>
-        Requirements: a UR e-Series arm with PolyScope/URControl 5.9 or later, in Remote Control mode; a Linux computer
-        on the same network with Git, Docker Engine and Docker Compose v2. With the robot prepared as above, replace
-        the address with the robot's and run:
+        The procedure needs a UR e-Series arm with PolyScope/URControl 5.9 or later in Remote Control mode, and a Linux
+        computer on the same network with Git, Docker Engine and Docker Compose v2. With the robot prepared as above,
+        the following command runs one trial; replace the address with the robot's.
       </p>
       <!-- TODO: replace <repository URL> once the repository is published -->
       <div class="cmd">
@@ -150,7 +146,8 @@
       <h2 class="title is-3">2. Setup</h2>
       <p>
         UR3e, PolyScope/URControl 5.21, powered, brakes released, no program running, tool not in contact. No motion
-        was commanded during a trial. Signals were read with <code>sas_robot_driver_ur</code> over RTDE at 1&nbsp;Hz:
+        was commanded during a trial. The signals below were read with <code>sas_robot_driver_ur</code> over RTDE at
+        1&nbsp;Hz.
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
@@ -173,7 +170,7 @@
       </div>
       <p>
         The compensated wrench reported by the controller (<code>actual_TCP_force</code>) is not used. It is reset by
-        each call to <code>zero_ftsensor()</code>: over a 90-min window it contains all the drift since that zero, and its
+        each call to <code>zero_ftsensor()</code>, so over a 90-min window it contains all the drift since that zero, and its
         value depends on the temperature at which the zero was taken, which differs between trials. The raw reading is
         not changed by the zero, so trials can be compared at equal temperature. In both trials the compensated z-axis
         force changed by &minus;1.00 per unit change of the raw z-axis reading (r&nbsp;=&nbsp;&minus;1.00); raw z-axis
@@ -223,9 +220,9 @@
       <h2 class="title is-3">4. Model selection</h2>
       <p>
         Linear, first-order-lag, exponential, quadratic and cubic models of the raw reading against the tool-flange
-        temperature were fitted to T1. They were compared by blocked 5-fold cross-validation: the temperature range was
-        divided into five bands of equal width (3.2&nbsp;&deg;C), and each band was predicted by the model fitted to the
-        other four. The model with the lowest z-axis rms error was selected, or a model with fewer parameters within
+        temperature were fitted to T1. They were compared by blocked 5-fold cross-validation, in which the temperature range
+        was divided into five bands of equal width (3.2&nbsp;&deg;C) and each band was predicted by the model fitted to
+        the other four. The model with the lowest z-axis rms error was selected, or a model with fewer parameters within
         10&nbsp;% of it.
       </p>
       <figure class="fig">
@@ -244,7 +241,7 @@
           </tbody>
         </table>
       </div>
-      <p>Raw F<sub>z</sub> rms error in N. Selected: quadratic,</p>
+      <p>Raw F<sub>z</sub> rms error in N. The selected model was the quadratic</p>
       <div class="eq">F<sub>z</sub>(T) = 24921.00 &minus; 6.478&nbsp;&Delta;T + 0.07117&nbsp;&Delta;T&sup2; &nbsp;[raw], &nbsp;&Delta;T = T &minus; 15.03&nbsp;&deg;C,</div>
       <p>
         with fit residual 0.18&nbsp;N rms. Its cross-validation error on the x and y axes was 0.09 and 0.09 rms. Below
@@ -264,7 +261,7 @@
       </p>
       <figure class="fig">
         <img src="static/figures/fig4_trials.png" alt="Raw Fz of both trials against temperature, and their difference" loading="lazy">
-        <figcaption>Left: raw F<sub>z</sub> against tool-flange temperature. Right: T2 minus T1 per band.</figcaption>
+        <figcaption>Raw F<sub>z</sub> against tool-flange temperature (left) and T2 minus T1 per band (right).</figcaption>
       </figure>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
