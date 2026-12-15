@@ -154,16 +154,16 @@
       <h2 class="title is-3">2. Setup</h2>
       <p>
         Two arms were used, each powered, with the brakes released, no program running and the tool not in contact. No
-        motion was commanded during a trial. The signals below were read with <code>sas_robot_driver_ur</code> over RTDE at
-        1&nbsp;Hz.
+        motion was commanded during a trial. The signals below were read with <code>sas_robot_driver_ur</code> over RTDE.
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>signal</th><th>RTDE field</th><th>note</th></tr></thead>
+          <thead><tr><th>signal</th><th>RTDE field</th><th>rate</th><th>note</th></tr></thead>
           <tbody>
-            <tr><td>raw force/torque reading</td><td><code>ft_raw_wrench</code></td><td>sensor frame</td></tr>
-            <tr><td>tool-flange temperature</td><td><code>tool_temperature</code></td><td>0.0625&nbsp;&deg;C resolution, 30&nbsp;s trailing mean</td></tr>
-            <tr><td>joint temperatures</td><td><code>joint_temperatures</code></td><td>base to wrist&nbsp;3</td></tr>
+            <tr><td>raw force/torque reading</td><td><code>ft_raw_wrench</code></td><td>1&nbsp;Hz</td><td>sensor frame</td></tr>
+            <tr><td>tool-flange temperature</td><td><code>tool_temperature</code></td><td>1&nbsp;Hz</td><td>0.0625&nbsp;&deg;C resolution, 30&nbsp;s trailing mean</td></tr>
+            <tr><td>joint temperatures</td><td><code>joint_temperatures</code></td><td>1&nbsp;Hz</td><td>base to wrist&nbsp;3</td></tr>
+            <tr><td>compensated wrench</td><td><code>actual_TCP_force</code></td><td>20&nbsp;Hz and 1&nbsp;Hz</td><td>recorded and analysed, not used for the results</td></tr>
           </tbody>
         </table>
       </div>
@@ -188,9 +188,13 @@
         </table>
       </div>
       <p>
-        The compensated wrench reported by the controller (<code>actual_TCP_force</code>) is not used. It is reset by
-        each call to <code>zero_ftsensor()</code>, so over a 90-min window it contains all the drift since that zero, and its
-        value depends on the temperature at which the zero was taken, which differs between trials. The raw reading is
+        The compensated wrench reported by the controller (<code>actual_TCP_force</code>) was recorded and analysed in
+        every trial, and was found not to be useful here. With the arm at rest it was a fixed linear function of the raw
+        reading. A linear fit of each compensated force axis on the six raw channels left 0.007 to 0.029&nbsp;N rms, below
+        the compensated signal's own 1&nbsp;Hz noise of 0.05 to 0.10&nbsp;N, so it carries no information beyond the raw
+        reading. It is also reset by each call to <code>zero_ftsensor()</code>, so over a 90-min window it contains all
+        the drift since that zero, and its value depends on the temperature at which the zero was taken, which differs
+        between trials. The raw reading is
         not changed by the zero, so trials can be compared at equal temperature. In all three trials on R1 the compensated z-axis
         force changed by &minus;1.00 per unit change of the raw z-axis reading (r&nbsp;=&nbsp;&minus;1.00). Raw z-axis
         values are therefore given in N.
