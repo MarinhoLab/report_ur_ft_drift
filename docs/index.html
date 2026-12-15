@@ -71,9 +71,9 @@
     <div class="container is-max-desktop">
       <div class="hero-body">
         <figure class="fig">
-          <img src="static/figures/fig2_force_vs_temperature.png" alt="Raw Fz against tool-flange temperature, with a quadratic fit">
-          <figcaption>Raw z-axis reading of the UR3e flange sensor at rest against the tool-flange temperature,
-            R1-T1 (90&nbsp;min from a cold start). Quadratic fit in black.</figcaption>
+          <img src="static/figures/fig5_robots.png" alt="Raw Fz of each trial minus its value at 22 degrees C, against tool-flange temperature, on two UR3e arms">
+          <figcaption>Raw z-axis reading of each trial minus its value at 22&nbsp;&deg;C, against tool-flange temperature,
+            on two UR3e arms (R1 with a payload, R2 without).</figcaption>
         </figure>
       </div>
     </div>
@@ -212,6 +212,11 @@
         Over 90&nbsp;min the raw reading changed by +5.85 (x), &minus;6.08 (y) and &minus;84.34&nbsp;N (z), from 10&nbsp;s
         medians at the start and the end.
       </p>
+      <figure class="fig">
+        <img src="static/figures/fig2_force_vs_temperature.png" alt="Raw Fz of R1-T1 against tool-flange temperature, with a quadratic fit" loading="lazy">
+        <figcaption>Raw z-axis reading of R1's flange sensor against tool-flange temperature, R1-T1. Quadratic fit in
+          black (section 4).</figcaption>
+      </figure>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
           <thead><tr><th>window</th><th>dT/dt, tool flange (&deg;C/min)</th><th>dF<sub>z</sub>/dt (N/min)</th><th>dF<sub>z</sub>/dT (N/&deg;C)</th><th>joint spread (&deg;C)</th></tr></thead>
@@ -353,11 +358,9 @@
         1.13 for the linear model. Its coefficients are &minus;3.007, +0.01207 and +0.000833 (&Delta;T from
         19.44&nbsp;&deg;C), with fit residual 0.13&nbsp;N rms.
       </p>
-      <figure class="fig">
-        <img src="static/figures/fig5_robots.png" alt="Raw Fz relative to its value at 22 degrees C against temperature, for the trials on both robots" loading="lazy">
-        <figcaption>Raw F<sub>z</sub> of each trial minus its value at 22&nbsp;&deg;C, against tool-flange
-          temperature.</figcaption>
-      </figure>
+      <p>
+        The figure at the top of the page shows the raw z-axis reading of each trial minus its value at 22&nbsp;&deg;C.
+      </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
           <thead><tr><th>trial</th><th>slope, 22&ndash;31&nbsp;&deg;C (N/&deg;C)</th><th>change, 22 to 31&nbsp;&deg;C (N)</th></tr></thead>
