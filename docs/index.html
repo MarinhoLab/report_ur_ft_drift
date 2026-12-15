@@ -332,6 +332,10 @@
         &minus;1.00 per unit change of the raw z-axis reading (r&nbsp;=&nbsp;&minus;1.00), as on R1. The absolute raw
         readings of the two robots are not compared, because the sensors differ and only R1 carried a payload.
       </p>
+      <figure class="fig">
+        <img src="static/figures/fig6_r2_temperatures.png" alt="Tool-flange and joint temperatures over R2-T1" loading="lazy">
+        <figcaption>Tool-flange and joint temperatures, R2-T1 (30&nbsp;s trailing mean).</figcaption>
+      </figure>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
           <thead><tr><th>window</th><th>dT/dt, tool flange (&deg;C/min)</th><th>dF<sub>z</sub>/dt (N/min)</th><th>dF<sub>z</sub>/dT (N/&deg;C)</th><th>joint spread (&deg;C)</th></tr></thead>
@@ -355,6 +359,11 @@
         1.13 for the linear model. Its coefficients are &minus;3.007, +0.01207 and +0.000833 (&Delta;T from
         19.44&nbsp;&deg;C), with fit residual 0.13&nbsp;N rms.
       </p>
+      <figure class="fig">
+        <img src="static/figures/fig7_r2_force_vs_temperature.png" alt="Raw Fz of R2-T1 against tool-flange temperature, with a cubic fit" loading="lazy">
+        <figcaption>Raw z-axis reading of R2's flange sensor against tool-flange temperature, R2-T1. Cubic fit in
+          black.</figcaption>
+      </figure>
       <p>
         The figure at the top of the page shows the raw z-axis reading of each trial minus its value at 22&nbsp;&deg;C.
       </p>

@@ -61,7 +61,7 @@ def fz_index(d, raw=False):
     return [cal.AXES[i] for i in (d["raw_axes"] if raw else d["axes"])].index("Fz")
 
 
-def fig_temperatures(a):
+def fig_temperatures(a, name="fig1_temperatures.png"):
     aux = np.genfromtxt(a / "drift_aux.csv", delimiter=",", names=True)
     t = (aux["wall"] - aux["wall"][0]) / 60.0
     fig, ax = plt.subplots(figsize=(6.4, 3.2))
@@ -72,25 +72,29 @@ def fig_temperatures(a):
     ax.set_xlabel("time (min)")
     ax.set_ylabel("temperature (°C)")
     ax.legend(loc="upper left")
-    save(fig, "fig1_temperatures.png")
+    save(fig, name)
 
 
-def fig_force_vs_temperature(d, c):
-    """Raw Fz against the tool-flange temperature, with the quadratic fitted to the raw reading."""
+MODEL_NAMES = {"linear_T": "linear", "lag_T": "lag", "exp_T": "exponential", "poly2_T": "quadratic", "poly3_T": "cubic"}
+
+
+def fig_force_vs_temperature(d, c, name="fig2_force_vs_temperature.png"):
+    """Raw Fz against the tool-flange temperature, with the model selected for the raw reading."""
     z = fz_index(d, raw=True)
-    m = c["raw"]["candidates"]["poly2_T"]
+    model = c["raw"]["selected"]
+    m = c["raw"]["candidates"][model]
     names = [cal.AXES[i] for i in d["raw_axes"] if cal.AXES[i] in m["coefficients"]]
     fitted = {"theta": m["theta"], "coef": {a: [m["intercepts"][a], *m["coefficients"][a]] for a in names}}
-    p = cal.predict("poly2_T", d, fitted, names, with_intercept=True)[:, names.index("Fz")]
+    p = cal.predict(model, d, fitted, names, with_intercept=True)[:, names.index("Fz")]
     o = np.argsort(d["T"])
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
     ax.plot(d["T"], d["R"][:, z], ".", color=BLUE, ms=2, alpha=0.5, label="measured")
-    ax.plot(d["T"][o], p[o], color=INK, lw=1.5, label="quadratic fit")
+    ax.plot(d["T"][o], p[o], color=INK, lw=1.5, label=f"{MODEL_NAMES.get(model, model)} fit")
     ax.set_xlabel("tool-flange temperature (°C)")
     ax.set_ylabel("raw $F_z$")
     ax.ticklabel_format(axis="y", useOffset=False)
     ax.legend(loc="upper right", markerscale=6)
-    save(fig, "fig2_force_vs_temperature.png")
+    save(fig, name)
 
 
 def fig_crossval(c):
@@ -184,6 +188,9 @@ def main(dirs: list[Path], other: list[Path] | None = None) -> None:
         trials = [(f"R1-T{k + 1}", d, TRIAL_COLORS[k % 6], ".") for k, d in enumerate(runs)]
         trials += [(f"R2-T{k + 1}", cal.load_run(d), INK, ".") for k, d in enumerate(other)]
         fig_robots(trials)
+        c2 = yaml.safe_load((other[0] / "temperature_calibration.yaml").read_text())
+        fig_temperatures(other[0], "fig6_r2_temperatures.png")
+        fig_force_vs_temperature(cal.load_run(other[0]), c2, "fig7_r2_force_vs_temperature.png")
 
 
 if __name__ == "__main__":
