@@ -9,7 +9,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thermal Drift of the UR e-Series Flange Force/Torque Sensor at Rest</title>
-  <meta name="description" content="Measurements of the UR3e flange force/torque sensor at rest during two 90-minute cold starts: force against tool-flange temperature, model selection, and comparison of the raw reading between trials.">
+  <meta name="description" content="The raw reading of the UR3e flange force/torque sensor at rest against the tool-flange temperature, from 90-min trials on two UR3e arms, with model selection by cross-validation over temperature bands, and comparison of trials at equal temperature.">
   <meta name="author" content="Murilo M. Marinho">
   <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
   <link rel="stylesheet" href="static/css/bulma.min.css">
@@ -87,17 +87,19 @@
           <div class="content has-text-justified">
             <p>
               The raw reading of the flange force/torque sensor and the tool-flange and joint temperatures were recorded
-              at rest in 90-min trials on two UR3e arms. On one with a payload (R1), three trials were run on
-              two days. In R1-T1 the tool-flange temperature rose
-              from 15.06 to 31.06&nbsp;&deg;C and the raw z-axis force changed by &minus;84.3&nbsp;N. Its change per &deg;C
-              went from &minus;5.95 to &minus;4.23&nbsp;N/&deg;C. A quadratic in temperature had the lowest blocked 5-fold
-              cross-validation error over temperature bands, 0.28&nbsp;N rms in R1-T1 and 0.16&nbsp;N rms in R1-T3. At
-              equal tool-flange temperature, the raw x- and y-axis forces of the three trials differed by at most 0.19
-              and 0.42, and the raw z-axis force by up to 3.40. Excluding the first 5&nbsp;min of each trial, the z-axis
-              differences between the three pairs had medians of +2.77, +1.67 and &minus;1.09&nbsp;N and stayed within
-              &plusmn;1.28 of those medians. In one trial on the second, without a payload (R2), the tool-flange
-              temperature rose from 19.44 to 34.13&nbsp;&deg;C and the raw z-axis force changed by &minus;38.6&nbsp;N. Between 22 and 31&nbsp;&deg;C the z-axis
-              slope was &minus;2.68&nbsp;N/&deg;C on R2 and &minus;4.68 to &minus;4.78&nbsp;N/&deg;C on R1.
+              at rest in 90-min trials on two UR3e arms, R1 with a payload and R2 without. Three trials were run on R1,
+              on two days. In R1-T1 the tool-flange temperature rose from 15.03 to 31.03&nbsp;&deg;C and the raw z-axis
+              force changed by &minus;84.3&nbsp;N, at &minus;5.95&nbsp;N per &deg;C in the first 10&nbsp;min and
+              &minus;4.23&nbsp;N per &deg;C in the last 10&nbsp;min. Within each trial, a quadratic in temperature had the
+              lowest blocked 5-fold cross-validation error over temperature bands, 0.28&nbsp;N rms in R1-T1 and
+              0.16&nbsp;N rms in R1-T3. Applied to another trial on R1, the same models left 1.18 to 2.93&nbsp;N rms. At
+              equal tool-flange temperature, the raw x- and y-axis forces of the three trials differed by at most 0.19 and
+              0.42&nbsp;N, and the raw z-axis force by up to 3.40&nbsp;N. Excluding the first 5&nbsp;min of each trial, the
+              z-axis differences between the three pairs had medians of +2.77, +1.67 and &minus;1.09&nbsp;N and linear
+              trends of +0.126, +0.111 and &minus;0.015&nbsp;N per &deg;C. In one trial on R2 the tool-flange temperature
+              rose from 19.44 to 34.10&nbsp;&deg;C, the raw z-axis force changed by &minus;38.6&nbsp;N, and a cubic had the
+              lowest cross-validation error, 0.13&nbsp;N rms. Between 22 and 31&nbsp;&deg;C the z-axis slope was
+              &minus;2.68&nbsp;N per &deg;C on R2 and &minus;4.68 to &minus;4.78&nbsp;N per &deg;C on R1.
             </p>
             <p class="muted">
               This is a live report. More trials, on these or other robots, may be added in the near future, and the
@@ -121,9 +123,9 @@
       </div>
       <div class="notification is-warning is-light">
         Before each trial, the robot is powered off with the control box shut down for 3&nbsp;h or more, then powered on
-        from the pendant with the brakes released and no program running. The tool is at rest and not in contact with
-        anything, and the tool cable does not touch anything that moves. Trials to be compared use the same tool, payload
-        setting and pose, with nothing else changed, and no other program or driver is connected to the robot.
+        from the pendant with the brakes released and no user program running. The tool is at rest and not in contact
+        with anything, and the tool cable does not touch anything that moves. Trials to be compared use the same tool,
+        payload setting and pose, with nothing else changed, and no other driver is connected to the robot.
       </div>
       <p>
         The procedure needs a UR e-Series arm with PolyScope/URControl 5.9 or later in Remote Control mode, and a Linux
@@ -140,11 +142,18 @@
         </button>
       </div>
       <p>
-        The first run downloads <code>murilomarinho/sas:jazzy</code> and builds the analysis image. The script then
-        starts the driver, waits for its connection, asks for confirmation, records 90&nbsp;min, analyses the trial and
-        stops all containers. Results are written to <code>data/runs/</code> and <code>data/campaign/</code>. For the next
-        trial, shut the control box down for 3&nbsp;h or more and run <code>./replicate.sh</code> again in the same
-        folder. Each trial is compared with the first trial of the same day.
+        The first run downloads <code>murilomarinho/sas:jazzy</code> and builds the analysis image. The script asks for
+        confirmation, starts the driver and waits for its connection. The recorder then asks for confirmation again,
+        zeroes the sensor on the robot and records for 90&nbsp;min. Finally the script analyses the trial and stops all
+        containers. Results are written to <code>data/runs/</code> and <code>data/campaign/</code>.
+      </p>
+      <p>
+        For the next trial, shut the control box down for 3&nbsp;h or more and run <code>./replicate.sh</code> again in
+        the same folder. The analysis compares each trial with the first trial of the same day, and the campaign report
+        in <code>data/campaign/</code> compares every pair of trials. Trials on another robot go in a separate data folder,
+        set with <code>DATA_DIR</code> in <code>.env</code>, so that they are not compared with the first robot's trials.
+        The figures and numbers on this page are produced from the trial folders by <code>docs/make_figures.py</code> and
+        <code>docs/make_numbers.py</code>, which need Python&nbsp;3 with NumPy, Matplotlib and PyYAML.
       </p>
     </div>
   </section>
@@ -153,8 +162,8 @@
     <div class="container is-max-desktop content">
       <h2 class="title is-3">2. Setup</h2>
       <p>
-        Two arms were used, each powered, with the brakes released, no program running and the tool not in contact. No
-        motion was commanded during a trial. The signals below were read with <code>sas_robot_driver_ur</code> over RTDE.
+        Two arms were used, each powered, with the brakes released, no user program running and the tool not in contact.
+        No motion was commanded during a trial. The signals below were read with <code>sas_robot_driver_ur</code> over RTDE.
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
@@ -178,26 +187,34 @@
       </div>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>trial</th><th>tool flange at start (&deg;C)</th><th>joints at start (&deg;C)</th><th>duration</th></tr></thead>
+          <thead><tr><th>trial</th><th>tool flange, start to end (&deg;C)</th><th>joints at start (&deg;C)</th><th>joints at end (&deg;C)</th><th>duration (min)</th></tr></thead>
           <tbody>
-            <tr><td>R1-T1</td><td>15.06</td><td>14.0&ndash;16.25</td><td>90.0&nbsp;min</td></tr>
-            <tr><td>R1-T2</td><td>16.00</td><td>14.75&ndash;16.5</td><td>90.0&nbsp;min</td></tr>
-            <tr><td>R1-T3</td><td>16.81</td><td>15.5&ndash;18.25</td><td>90.0&nbsp;min</td></tr>
-            <tr><td>R2-T1</td><td>19.44</td><td>16.75&ndash;21.0</td><td>90.0&nbsp;min</td></tr>
+            <tr><td>R1-T1</td><td>15.03 to 31.03</td><td>14.00 to 16.25</td><td>21.75 to 33.00</td><td>90.0</td></tr>
+            <tr><td>R1-T2</td><td>16.00 to 32.06</td><td>14.75 to 16.50</td><td>22.50 to 34.00</td><td>90.0</td></tr>
+            <tr><td>R1-T3</td><td>16.81 to 31.88</td><td>15.50 to 18.25</td><td>22.25 to 33.75</td><td>90.0</td></tr>
+            <tr><td>R2-T1</td><td>19.44 to 34.10</td><td>17.00 to 21.00</td><td>23.00 to 37.00</td><td>90.0</td></tr>
           </tbody>
         </table>
       </div>
       <p>
+        Tool-flange temperatures are 30&nbsp;s trailing means. Joint temperatures are the coldest and warmest of the six
+        joints in the first and last sample of the recording.
+      </p>
+      <p>
         The compensated wrench reported by the controller (<code>actual_TCP_force</code>) was recorded and analysed in
-        every trial, and was found not to be useful here. With the arm at rest it was a fixed linear function of the raw
-        reading. A linear fit of each compensated force axis on the six raw channels left 0.007 to 0.029&nbsp;N rms, below
-        the compensated signal's own 1&nbsp;Hz noise of 0.05 to 0.10&nbsp;N, so it carries no information beyond the raw
-        reading. It is also reset by each call to <code>zero_ftsensor()</code>, so over a 90-min window it contains all
-        the drift since that zero, and its value depends on the temperature at which the zero was taken, which differs
-        between trials. The raw reading is
-        not changed by the zero, so trials can be compared at equal temperature. In all three trials on R1 the compensated z-axis
-        force changed by &minus;1.00 per unit change of the raw z-axis reading (r&nbsp;=&nbsp;&minus;1.00). Raw z-axis
-        values are therefore given in N.
+        every trial, and was found not to be useful here. With the arm at rest at a fixed pose, it was a linear function of
+        the raw reading within each trial. A linear fit of each compensated force axis on the six raw channels left 0.007
+        to 0.029&nbsp;N rms, below the compensated signal's own 1&nbsp;Hz noise of 0.05 to 0.10&nbsp;N, so at rest it
+        carries no information beyond the raw reading. It is also reset by each call to <code>zero_ftsensor()</code>, so
+        over a 90-min window it contains all the drift since that zero, and its value depends on the temperature at which
+        the zero was taken, which differs between trials. The raw reading is not changed by the zero, so trials can be
+        compared at equal temperature.
+      </p>
+      <p>
+        In all four trials the compensated z-axis force rose by 1.00&nbsp;N for each unit by which the raw z-axis reading
+        fell (r&nbsp;=&nbsp;&minus;1.00), and the gains from the raw to the compensated x- and y-axis forces were 0.96 to
+        1.00. Raw forces are therefore given in N, in the sensor frame, with the raw z-axis reading falling as the
+        compensated z-axis force rises.
       </p>
     </div>
   </section>
@@ -210,8 +227,8 @@
         <figcaption>Tool-flange and joint temperatures, R1-T1 (30&nbsp;s trailing mean).</figcaption>
       </figure>
       <p>
-        Over 90&nbsp;min the raw reading changed by +5.85 (x), &minus;6.08 (y) and &minus;84.34&nbsp;N (z), from 10&nbsp;s
-        medians at the start and the end.
+        Over 90&nbsp;min the raw reading changed by +5.85&nbsp;N (x), &minus;6.08&nbsp;N (y) and &minus;84.34&nbsp;N (z),
+        between 10&nbsp;s medians at the start and at the end.
       </p>
       <figure class="fig">
         <img src="static/figures/fig2_force_vs_temperature.png" alt="Raw Fz of R1-T1 against tool-flange temperature, with a quadratic fit" loading="lazy">
@@ -220,25 +237,25 @@
       </figure>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>window</th><th>dT/dt, tool flange (&deg;C/min)</th><th>dF<sub>z</sub>/dt (N/min)</th><th>dF<sub>z</sub>/dT (N/&deg;C)</th><th>joint spread (&deg;C)</th></tr></thead>
+          <thead><tr><th>window (min)</th><th>dT/dt, tool flange (&deg;C/min)</th><th>dF<sub>z</sub>/dt (N/min)</th><th>ratio (N/&deg;C)</th><th>joint spread (&deg;C)</th></tr></thead>
           <tbody>
-            <tr><td>0&ndash;10 min</td><td>0.291</td><td>&minus;1.730</td><td>&minus;5.95</td><td>3.2</td></tr>
-            <tr><td>10&ndash;20</td><td>0.266</td><td>&minus;1.540</td><td>&minus;5.79</td><td>5.0</td></tr>
-            <tr><td>20&ndash;30</td><td>0.233</td><td>&minus;1.315</td><td>&minus;5.63</td><td>6.5</td></tr>
-            <tr><td>30&ndash;40</td><td>0.199</td><td>&minus;1.032</td><td>&minus;5.18</td><td>7.5</td></tr>
-            <tr><td>40&ndash;50</td><td>0.170</td><td>&minus;0.835</td><td>&minus;4.91</td><td>8.8</td></tr>
-            <tr><td>50&ndash;60</td><td>0.141</td><td>&minus;0.687</td><td>&minus;4.87</td><td>9.5</td></tr>
-            <tr><td>60&ndash;70</td><td>0.120</td><td>&minus;0.535</td><td>&minus;4.47</td><td>10.0</td></tr>
-            <tr><td>70&ndash;80</td><td>0.100</td><td>&minus;0.431</td><td>&minus;4.29</td><td>10.8</td></tr>
-            <tr><td>80&ndash;90</td><td>0.083</td><td>&minus;0.352</td><td>&minus;4.23</td><td>11.0</td></tr>
+            <tr><td>0&ndash;10</td><td>0.291</td><td>&minus;1.730</td><td>&minus;5.95</td><td>3.25</td></tr>
+            <tr><td>10&ndash;20</td><td>0.266</td><td>&minus;1.540</td><td>&minus;5.79</td><td>5.00</td></tr>
+            <tr><td>20&ndash;30</td><td>0.233</td><td>&minus;1.315</td><td>&minus;5.63</td><td>6.50</td></tr>
+            <tr><td>30&ndash;40</td><td>0.199</td><td>&minus;1.032</td><td>&minus;5.18</td><td>7.50</td></tr>
+            <tr><td>40&ndash;50</td><td>0.170</td><td>&minus;0.835</td><td>&minus;4.91</td><td>8.75</td></tr>
+            <tr><td>50&ndash;60</td><td>0.141</td><td>&minus;0.687</td><td>&minus;4.87</td><td>9.50</td></tr>
+            <tr><td>60&ndash;70</td><td>0.120</td><td>&minus;0.535</td><td>&minus;4.47</td><td>10.00</td></tr>
+            <tr><td>70&ndash;80</td><td>0.100</td><td>&minus;0.431</td><td>&minus;4.29</td><td>10.75</td></tr>
+            <tr><td>80&ndash;90</td><td>0.083</td><td>&minus;0.352</td><td>&minus;4.23</td><td>11.00</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        Raw z-axis reading. From the first to the last window, dT/dt decreased by a factor of 3.5 and
-        |dF<sub>z</sub>/dT| by a factor of 1.4, while the spread of joint temperatures increased from 3.2 to
-        11.0&nbsp;&deg;C. A first-order lag between the tool-flange temperature and F<sub>z</sub> was fitted with time
-        constant 0.25&nbsp;min, the lower limit of the search grid.
+        Each row gives the slopes against time of linear fits over the window to the tool-flange temperature and to the
+        raw z-axis reading, their ratio, and the median over the window of the difference between the warmest and the
+        coldest joint. From the first to the last window, dT/dt decreased by a factor of 3.5 and the magnitude of the
+        ratio by a factor of 1.4, while the joint spread increased from 3.25 to 11.00&nbsp;&deg;C.
       </p>
     </div>
   </section>
@@ -248,15 +265,16 @@
       <h2 class="title is-3">4. Model selection</h2>
       <p>
         Linear, first-order-lag, exponential, quadratic and cubic models of the raw reading against the tool-flange
-        temperature were fitted to R1-T1. They were compared by blocked 5-fold cross-validation, in which the temperature range
-        was divided into five bands of equal width (3.2&nbsp;&deg;C) and each band was predicted by the model fitted to
-        the other four. The model with the lowest z-axis rms error was selected, or a model with fewer parameters within
-        10&nbsp;% of it.
+        temperature were fitted to R1-T1. They were compared by blocked 5-fold cross-validation, in which the temperature
+        range was divided into five bands of equal width (3.2&nbsp;&deg;C) and each band was predicted by the model fitted
+        to the other four. The model with the lowest z-axis rms error over all samples was selected, or a model with fewer
+        parameters within 10&nbsp;% of it. The bands hold 671, 743, 904, 1210 and 1872 samples from the coldest to the
+        warmest. The lag model passes the unsmoothed flange temperature through a first-order lag. Its fitted time constant
+        was 0.25&nbsp;min, the lower limit of the search grid, so it coincided with the linear model.
       </p>
       <figure class="fig">
         <img src="static/figures/fig3_crossvalidation.png" alt="Cross-validation error per held-out temperature band for four models" loading="lazy">
-        <figcaption>Raw F<sub>z</sub> rms error on each held-out band. The lag model coincided with the linear model
-          and is not shown.</figcaption>
+        <figcaption>Raw F<sub>z</sub> rms error on each held-out band, R1-T1. The lag model is not shown.</figcaption>
       </figure>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
@@ -269,18 +287,24 @@
           </tbody>
         </table>
       </div>
-      <p>Raw F<sub>z</sub> rms error in N. The selected model was the quadratic</p>
-      <div class="eq">F<sub>z</sub>(T) = 24921.00 &minus; 6.478&nbsp;&Delta;T + 0.07117&nbsp;&Delta;T&sup2; &nbsp;[raw], &nbsp;&Delta;T = T &minus; 15.03&nbsp;&deg;C,</div>
+      <p>The table gives the raw F<sub>z</sub> rms error in N. The selected model was the quadratic</p>
+      <div class="eq">F<sub>z</sub>(T) = 24921.00 &minus; 6.478&nbsp;&Delta;T + 0.07117&nbsp;&Delta;T&sup2; &nbsp;[N, raw], &nbsp;&Delta;T = T &minus; 15.025&nbsp;&deg;C,</div>
       <p>
-        with fit residual 0.18&nbsp;N rms. Its cross-validation error on the x and y axes was 0.09 and 0.09&nbsp;N rms. Below
-        16&nbsp;&deg;C the z-axis residual had median &minus;0.41&nbsp;N and minimum &minus;1.05&nbsp;N. At
-        17.7&nbsp;&deg;C the residual changed from +0.47 to &minus;0.17&nbsp;N (medians over 0.25&nbsp;&deg;C either
-        side).
+        with fit residual 0.18&nbsp;N rms. Its cross-validation error on the x and y axes was 0.09 and 0.09&nbsp;N rms.
+        Below 16&nbsp;&deg;C the z-axis residual had median &minus;0.41&nbsp;N and minimum &minus;1.05&nbsp;N. From the
+        band 17.40 to 17.65&nbsp;&deg;C to the band 17.75 to 18.00&nbsp;&deg;C, the median residual changed from +0.47 to
+        &minus;0.17&nbsp;N. Over minutes 8.2 to 9.3 of R1-T1 the flange reading stayed between 17.56 and 17.75&nbsp;&deg;C,
+        while the raw z-axis force fell at 1.55&nbsp;N/min.
       </p>
       <p>
-        The same procedure on R1-T3 (16.8&ndash;31.9&nbsp;&deg;C) also selected the quadratic, with coefficients
-        &minus;6.079 and +0.06895 (&Delta;T from 16.81&nbsp;&deg;C), fit residual 0.14&nbsp;N rms, and cross-validation
+        The same procedure on R1-T3 (16.8 to 31.9&nbsp;&deg;C) also selected the quadratic, with coefficients
+        &minus;6.079 and +0.06895 (&Delta;T from 16.8125&nbsp;&deg;C), fit residual 0.14&nbsp;N rms, and cross-validation
         error 0.25, 0.12, 0.12, 0.12 and 0.16&nbsp;N on its five bands, 0.16&nbsp;N rms overall.
+      </p>
+      <p>
+        The cross-validation bands lie along one warm-up, so they test a model within its own trial. Applied to the other
+        trials on R1, the R1-T1 quadratic left 2.93&nbsp;N rms on R1-T2 and 1.79&nbsp;N rms on R1-T3, and the R1-T3
+        quadratic left 1.68&nbsp;N rms on R1-T1 and 1.18&nbsp;N rms on R1-T2.
       </p>
     </div>
   </section>
@@ -290,7 +314,8 @@
       <h2 class="title is-3">5. Comparison of the trials on R1</h2>
       <p>
         For each pair of trials, the raw reading of the later trial minus that of the earlier one was computed in
-        0.25&nbsp;&deg;C bands of tool-flange temperature (median of each trial per band) over their common range.
+        0.25&nbsp;&deg;C bands of tool-flange temperature over their common range. Each trial is reduced to its median in
+        each band, and a band is used when both trials have at least 20 samples in it.
       </p>
       <figure class="fig">
         <img src="static/figures/fig4_trials.png" alt="Raw Fz of the three trials against temperature, and the differences between pairs" loading="lazy">
@@ -299,42 +324,43 @@
       </figure>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>pair</th><th>range (&deg;C)</th><th>bands</th><th>x, max |&Delta;|</th><th>y, max |&Delta;|</th><th>z, median</th><th>z, max |&Delta;|</th></tr></thead>
+          <thead><tr><th>pair</th><th>range (&deg;C)</th><th>bands</th><th>x, max |&Delta;| (N)</th><th>y, max |&Delta;| (N)</th><th>z, median (N)</th><th>z, max |&Delta;| (N)</th></tr></thead>
           <tbody>
-            <tr><td>R1-T2 &minus; R1-T1</td><td>16.0&ndash;31.2</td><td>60</td><td>0.19</td><td>0.42</td><td>+2.63</td><td>3.40</td></tr>
-            <tr><td>R1-T3 &minus; R1-T1</td><td>16.8&ndash;31.2</td><td>58</td><td>0.11</td><td>0.35</td><td>+1.58</td><td>2.12</td></tr>
-            <tr><td>R1-T3 &minus; R1-T2</td><td>16.8&ndash;32.0</td><td>61</td><td>0.17</td><td>0.24</td><td>&minus;1.09</td><td>1.45</td></tr>
+            <tr><td>R1-T2 &minus; R1-T1</td><td>16.0 to 31.0</td><td>60</td><td>0.19</td><td>0.42</td><td>+2.63</td><td>3.40</td></tr>
+            <tr><td>R1-T3 &minus; R1-T1</td><td>16.8 to 31.0</td><td>58</td><td>0.11</td><td>0.35</td><td>+1.58</td><td>2.12</td></tr>
+            <tr><td>R1-T3 &minus; R1-T2</td><td>16.8 to 31.9</td><td>61</td><td>0.16</td><td>0.24</td><td>&minus;1.09</td><td>1.45</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Raw reading, in N for z. Torque differences were at most 0.02&nbsp;N&nbsp;m.</p>
+      <p>Torque differences were at most 0.02&nbsp;N&nbsp;m.</p>
       <p>
-        Within the first 5&nbsp;min of R1-T2 (16&ndash;18&nbsp;&deg;C) the z-axis difference R1-T2&nbsp;&minus;&nbsp;R1-T1 went from
-        &minus;2.2 to +1.7. The table below gives the differences with the first 5&nbsp;min of each trial removed.
+        Between 16.0 and 18.0&nbsp;&deg;C, which R1-T2 crossed in its first 5&nbsp;min, the z-axis difference
+        R1-T2&nbsp;&minus;&nbsp;R1-T1 rose from &minus;2.21 to +1.81&nbsp;N. The table below gives the z-axis differences
+        with the first 5&nbsp;min of each trial removed, and the slope and residual standard deviation of a linear fit of
+        the difference against temperature.
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>pair</th><th>range (&deg;C)</th><th>bands</th><th>z, min &ndash; max</th><th>z, median</th><th>max |&Delta; &minus; median|</th><th>max |&Delta; &minus; &Delta;(first band)|</th></tr></thead>
+          <thead><tr><th>pair</th><th>range (&deg;C)</th><th>bands</th><th>min to max (N)</th><th>median (N)</th><th>max |&Delta; &minus; median| (N)</th><th>max |&Delta; &minus; &Delta;(first band)| (N)</th><th>trend (N/&deg;C)</th><th>residual sd (N)</th></tr></thead>
           <tbody>
-            <tr><td>R1-T2 &minus; R1-T1</td><td>18.0&ndash;31.2</td><td>53</td><td>+1.72 &ndash; +3.40</td><td>+2.77</td><td>1.05</td><td>1.63</td></tr>
-            <tr><td>R1-T3 &minus; R1-T1</td><td>18.0&ndash;31.2</td><td>53</td><td>+0.39 &ndash; +2.12</td><td>+1.67</td><td>1.28</td><td>1.73</td></tr>
-            <tr><td>R1-T3 &minus; R1-T2</td><td>18.0&ndash;32.0</td><td>56</td><td>&minus;1.45 &ndash; &minus;0.92</td><td>&minus;1.09</td><td>0.35</td><td>0.47</td></tr>
+            <tr><td>R1-T2 &minus; R1-T1</td><td>18.0 to 31.0</td><td>53</td><td>+1.72 to +3.40</td><td>+2.77</td><td>1.05</td><td>1.63</td><td>+0.126</td><td>0.12</td></tr>
+            <tr><td>R1-T3 &minus; R1-T1</td><td>18.1 to 31.0</td><td>53</td><td>+0.39 to +2.12</td><td>+1.67</td><td>1.28</td><td>1.73</td><td>+0.111</td><td>0.16</td></tr>
+            <tr><td>R1-T3 &minus; R1-T2</td><td>18.1 to 31.9</td><td>56</td><td>&minus;1.45 to &minus;0.92</td><td>&minus;1.09</td><td>0.35</td><td>0.47</td><td>&minus;0.015</td><td>0.11</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Raw z-axis reading, in N. The first band is at 18.0&ndash;18.25&nbsp;&deg;C.</p>
+      <p>The first band is 18.00 to 18.25&nbsp;&deg;C.</p>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section hero is-light">
     <div class="container is-max-desktop content">
       <h2 class="title is-3">6. Force and temperature, R2-T1</h2>
       <p>
-        R2-T1 used the same procedure on a second UR3e (PolyScope/URControl 5.14.5), without a payload. The tool-flange temperature rose from 19.44 to
-        34.13&nbsp;&deg;C and the joints from 16.75&ndash;21.0 to 23.0&ndash;37.0&nbsp;&deg;C. Over 90&nbsp;min the raw
-        reading changed by +1.56 (x), +3.04 (y) and &minus;38.59&nbsp;N (z). The compensated z-axis force changed by
-        &minus;1.00 per unit change of the raw z-axis reading (r&nbsp;=&nbsp;&minus;1.00), as on R1. The absolute raw
-        readings of the two robots are not compared, because the sensors differ and only R1 carried a payload.
+        R2-T1 used the same procedure on a second UR3e (PolyScope/URControl 5.14.5), without a payload. The tool-flange
+        temperature rose from 19.44 to 34.10&nbsp;&deg;C and the joints from 17.00&ndash;21.00 to 23.00&ndash;37.00&nbsp;&deg;C.
+        Over 90&nbsp;min the raw reading changed by +1.56&nbsp;N (x), +3.04&nbsp;N (y) and &minus;38.59&nbsp;N (z). The
+        absolute raw readings of the two robots are not compared, because the sensors differ and only R1 carried a payload.
       </p>
       <figure class="fig">
         <img src="static/figures/fig6_r2_temperatures.png" alt="Tool-flange and joint temperatures over R2-T1" loading="lazy">
@@ -342,26 +368,26 @@
       </figure>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>window</th><th>dT/dt, tool flange (&deg;C/min)</th><th>dF<sub>z</sub>/dt (N/min)</th><th>dF<sub>z</sub>/dT (N/&deg;C)</th><th>joint spread (&deg;C)</th></tr></thead>
+          <thead><tr><th>window (min)</th><th>dT/dt, tool flange (&deg;C/min)</th><th>dF<sub>z</sub>/dt (N/min)</th><th>ratio (N/&deg;C)</th><th>joint spread (&deg;C)</th></tr></thead>
           <tbody>
-            <tr><td>0&ndash;10 min</td><td>0.372</td><td>&minus;1.093</td><td>&minus;2.94</td><td>5.8</td></tr>
-            <tr><td>10&ndash;20</td><td>0.287</td><td>&minus;0.820</td><td>&minus;2.86</td><td>7.8</td></tr>
-            <tr><td>20&ndash;30</td><td>0.224</td><td>&minus;0.580</td><td>&minus;2.59</td><td>9.5</td></tr>
-            <tr><td>30&ndash;40</td><td>0.172</td><td>&minus;0.439</td><td>&minus;2.56</td><td>10.8</td></tr>
-            <tr><td>40&ndash;50</td><td>0.138</td><td>&minus;0.335</td><td>&minus;2.42</td><td>11.8</td></tr>
-            <tr><td>50&ndash;60</td><td>0.104</td><td>&minus;0.226</td><td>&minus;2.18</td><td>12.5</td></tr>
-            <tr><td>60&ndash;70</td><td>0.070</td><td>&minus;0.171</td><td>&minus;2.45</td><td>13.0</td></tr>
-            <tr><td>70&ndash;80</td><td>0.053</td><td>&minus;0.110</td><td>&minus;2.07</td><td>13.5</td></tr>
-            <tr><td>80&ndash;90</td><td>0.046</td><td>&minus;0.074</td><td>&minus;1.60</td><td>13.8</td></tr>
+            <tr><td>0&ndash;10</td><td>0.372</td><td>&minus;1.093</td><td>&minus;2.94</td><td>5.75</td></tr>
+            <tr><td>10&ndash;20</td><td>0.287</td><td>&minus;0.820</td><td>&minus;2.86</td><td>7.75</td></tr>
+            <tr><td>20&ndash;30</td><td>0.224</td><td>&minus;0.580</td><td>&minus;2.59</td><td>9.50</td></tr>
+            <tr><td>30&ndash;40</td><td>0.172</td><td>&minus;0.439</td><td>&minus;2.56</td><td>10.75</td></tr>
+            <tr><td>40&ndash;50</td><td>0.138</td><td>&minus;0.335</td><td>&minus;2.42</td><td>11.75</td></tr>
+            <tr><td>50&ndash;60</td><td>0.104</td><td>&minus;0.226</td><td>&minus;2.18</td><td>12.50</td></tr>
+            <tr><td>60&ndash;70</td><td>0.070</td><td>&minus;0.171</td><td>&minus;2.45</td><td>13.00</td></tr>
+            <tr><td>70&ndash;80</td><td>0.053</td><td>&minus;0.110</td><td>&minus;2.07</td><td>13.50</td></tr>
+            <tr><td>80&ndash;90</td><td>0.046</td><td>&minus;0.074</td><td>&minus;1.60</td><td>13.75</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        Raw z-axis reading, R2-T1. With the same cross-validation (bands 19.4&ndash;22.4, 22.4&ndash;25.3,
-        25.3&ndash;28.2, 28.2&ndash;31.2 and 31.2&ndash;34.1&nbsp;&deg;C), the cubic had the lowest error, 0.13&nbsp;N rms
-        (0.13, 0.12, 0.13, 0.13 and 0.14&nbsp;N per band), against 0.22 for the quadratic, 0.30 for the exponential and
-        1.13 for the linear model. Its coefficients are &minus;3.007, +0.01207 and +0.000833 (&Delta;T from
-        19.44&nbsp;&deg;C), with fit residual 0.13&nbsp;N rms.
+        The columns are defined as in section 3. With the same cross-validation (bands 19.4 to 22.4, 22.4 to 25.3, 25.3
+        to 28.2, 28.2 to 31.2 and 31.2 to 34.1&nbsp;&deg;C, with 467, 576, 762, 1122 and 2473 samples), the cubic had the
+        lowest error, 0.13&nbsp;N rms (0.13, 0.12, 0.13, 0.13 and 0.14&nbsp;N per band), against 0.22&nbsp;N for the
+        quadratic, 0.30&nbsp;N for the exponential and 1.13&nbsp;N for the linear model. Its coefficients are &minus;3.007,
+        +0.01207 and +0.000833 (&Delta;T from 19.4375&nbsp;&deg;C), with fit residual 0.13&nbsp;N rms.
       </p>
       <figure class="fig">
         <img src="static/figures/fig7_r2_force_vs_temperature.png" alt="Raw Fz of R2-T1 against tool-flange temperature, with a cubic fit" loading="lazy">
@@ -370,10 +396,11 @@
       </figure>
       <p>
         The figure at the top of the page shows the raw z-axis reading of each trial minus its value at 22&nbsp;&deg;C.
+        R2-T1 reached 22&nbsp;&deg;C after 6.7&nbsp;min, and the trials on R1 after 19.8 to 26.0&nbsp;min.
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>trial</th><th>slope, 22&ndash;31&nbsp;&deg;C (N/&deg;C)</th><th>change, 22 to 31&nbsp;&deg;C (N)</th></tr></thead>
+          <thead><tr><th>trial</th><th>slope, 22.0 to 31.0&nbsp;&deg;C (N/&deg;C)</th><th>change, 22.0 to 30.75&nbsp;&deg;C (N)</th></tr></thead>
           <tbody>
             <tr><td>R1-T1</td><td>&minus;4.78</td><td>&minus;42.07</td></tr>
             <tr><td>R1-T2</td><td>&minus;4.68</td><td>&minus;41.22</td></tr>
@@ -382,8 +409,12 @@
           </tbody>
         </table>
       </div>
-      <p>Raw z-axis reading. The slope is a linear fit over 22&ndash;31&nbsp;&deg;C. The change is between the
-        0.25&nbsp;&deg;C bands at 22 and 30.75&nbsp;&deg;C.</p>
+      <p>
+        The slope is a linear fit of the raw z-axis reading over 22.0 to 31.0&nbsp;&deg;C. The change is between the
+        medians of the 0.25&nbsp;&deg;C bands starting at 22.0 and at 30.75&nbsp;&deg;C. The two robots differ in sensor,
+        payload, controller version and pose, and R2 has one trial, so the difference between their slopes is not
+        attributed to any one of these.
+      </p>
     </div>
   </section>
 

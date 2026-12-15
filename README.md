@@ -112,8 +112,8 @@ campaign/
 
 ## Results page
 
-`docs/index.html` explains the first results (two cold starts on a UR3e) as a project
-page; serve `docs/` (GitHub Pages, or `python3 -m http.server` in it). It is built
+`docs/index.html` explains the results so far (cold-start trials on two UR3e arms) as a
+project page; serve `docs/` (GitHub Pages, or `python3 -m http.server` in it). It is built
 from the Academic Project Page Template and is CC BY-SA 4.0 (`docs/README.md`).
 
 ## Layout
@@ -134,11 +134,11 @@ the sas image, the analysis can move into it.
 ## Status
 
 Repository: https://github.com/MarinhoLab/report_ur_ft_drift. A preview, meant to move into
-`sas_robot_driver_ur`. Tested: `docker compose
-config`, and the analysis service on two real UR3e trials (T1 and T2, both cold
-starts). **Not yet tested on a robot from this folder:** the
-`ur_driver` service and the recorder. They repeat what an earlier set of scripts
-did and was used on a UR3e.
+`sas_robot_driver_ur`. `replicate.sh`, the `ur_driver` service and the recorder recorded R1-T3
+(PolyScope 5.21) and R2-T1 (PolyScope 5.14.5) on two UR3e arms. R1-T1 and R1-T2 were recorded
+with an earlier set of scripts in another repository that writes the same files. Each robot's
+trials are kept in their own data folder (`DATA_DIR`), so that the analysis does not compare
+trials across robots.
 
 ## License
 

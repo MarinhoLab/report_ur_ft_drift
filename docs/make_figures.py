@@ -22,10 +22,11 @@
 #
 # ################################################################
 """
-The figures of the project page (docs/static/figures/fig*.png) from two session folders.
+The figures of the project page (docs/static/figures/fig*.png) from the trial folders: figures 1 to 4 from the first
+robot's trials, figures 5 to 7 when a second robot's trials are given with --other.
 
 usage: make_figures.py T1_DIR T2_DIR [T3_DIR ...] [--other R2_T1_DIR ...]
-       (first robot's trials in order, figures 1-4; --other: a second robot's trials, figure 5)
+       (the first robot's trials in order, then --other and a second robot's trials)
 """
 
 import sys
@@ -91,7 +92,7 @@ def fig_force_vs_temperature(d, c, name="fig2_force_vs_temperature.png"):
     ax.plot(d["T"], d["R"][:, z], ".", color=BLUE, ms=2, alpha=0.5, label="measured")
     ax.plot(d["T"][o], p[o], color=INK, lw=1.5, label=f"{MODEL_NAMES.get(model, model)} fit")
     ax.set_xlabel("tool-flange temperature (°C)")
-    ax.set_ylabel("raw $F_z$")
+    ax.set_ylabel("raw $F_z$ (N)")
     ax.ticklabel_format(axis="y", useOffset=False)
     ax.legend(loc="upper right", markerscale=6)
     save(fig, name)
@@ -108,9 +109,9 @@ def fig_crossval(c):
     fig, ax = plt.subplots(figsize=(6.4, 3.2))
     for k, (m, label, col) in enumerate(models):
         ax.bar(x + (k - 1.5) * w, cv[m]["fold_rms"]["Fz"], w * 0.9, color=col, label=label)
-    ax.set_xticks(x, [f"{lo:.0f}–{hi:.0f}" for lo, hi in bands])
+    ax.set_xticks(x, [f"{lo:.1f}–{hi:.1f}" for lo, hi in bands])
     ax.set_xlabel("held-out band, tool-flange temperature (°C)")
-    ax.set_ylabel("raw $F_z$ rms error")
+    ax.set_ylabel("raw $F_z$ rms error (N)")
     ax.set_ylim(0, 1.25 * max(max(cv[m]["fold_rms"]["Fz"]) for m, _, _ in models))
     ax.legend(ncol=4, loc="upper center")
     ax.grid(axis="x", visible=False)
@@ -141,7 +142,7 @@ def fig_trials(runs):
         z = fz_index(d, raw=True)
         ax1.plot(d["T"], d["R"][:, z], ".", color=TRIAL_COLORS[k % 6], ms=2, label=f"R1-T{k + 1}")
     ax1.set_xlabel("tool-flange temperature (°C)")
-    ax1.set_ylabel("raw $F_z$")
+    ax1.set_ylabel("raw $F_z$ (N)")
     ax1.ticklabel_format(axis="y", useOffset=False)
     ax1.legend(markerscale=6)
     ax2.axhline(0, color="#8a8984", lw=0.8)
