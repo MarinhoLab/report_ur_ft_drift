@@ -16,5 +16,5 @@ not as a local file: the browser blocks its CSS and figures then.
   (icons CC BY 4.0, code MIT).
 - The code of report_ur_ft_drift (everything outside `docs/`) is LGPL v3 or later.
 
-The figures in `static/figures/` are made by `make_figures.py` from the two session
+The figures in `static/figures/` are made by `make_figures.py` from the trial
 folders: `python3 docs/make_figures.py T1_DIR T2_DIR [T3_DIR ...]` (in trial order).
