@@ -95,8 +95,8 @@
               equal tool-flange temperature, the raw x- and y-axis forces of the three trials differed by at most 0.19
               and 0.42, and the raw z-axis force by up to 3.40. Excluding the first 5&nbsp;min of each trial, the z-axis
               differences between the three pairs had medians of +2.77, +1.67 and &minus;1.09&nbsp;N and stayed within
-              &plusmn;1.28 of those medians. On the second, without a payload (R2), one trial from 19.44 to
-              34.13&nbsp;&deg;C changed the raw z-axis force by &minus;38.6&nbsp;N. Between 22 and 31&nbsp;&deg;C the z-axis
+              &plusmn;1.28 of those medians. In one trial on the second, without a payload (R2), the tool-flange
+              temperature rose from 19.44 to 34.13&nbsp;&deg;C and the raw z-axis force changed by &minus;38.6&nbsp;N. Between 22 and 31&nbsp;&deg;C the z-axis
               slope was &minus;2.68&nbsp;N/&deg;C on R2 and &minus;4.68 to &minus;4.78&nbsp;N/&deg;C on R1.
             </p>
             <p class="muted">
@@ -191,7 +191,7 @@
         The compensated wrench reported by the controller (<code>actual_TCP_force</code>) is not used. It is reset by
         each call to <code>zero_ftsensor()</code>, so over a 90-min window it contains all the drift since that zero, and its
         value depends on the temperature at which the zero was taken, which differs between trials. The raw reading is
-        not changed by the zero, so trials can be compared at equal temperature. In both trials the compensated z-axis
+        not changed by the zero, so trials can be compared at equal temperature. In all three trials on R1 the compensated z-axis
         force changed by &minus;1.00 per unit change of the raw z-axis reading (r&nbsp;=&nbsp;&minus;1.00). Raw z-axis
         values are therefore given in N.
       </p>
@@ -263,7 +263,7 @@
       <p>Raw F<sub>z</sub> rms error in N. The selected model was the quadratic</p>
       <div class="eq">F<sub>z</sub>(T) = 24921.00 &minus; 6.478&nbsp;&Delta;T + 0.07117&nbsp;&Delta;T&sup2; &nbsp;[raw], &nbsp;&Delta;T = T &minus; 15.03&nbsp;&deg;C,</div>
       <p>
-        with fit residual 0.18&nbsp;N rms. Its cross-validation error on the x and y axes was 0.09 and 0.09 rms. Below
+        with fit residual 0.18&nbsp;N rms. Its cross-validation error on the x and y axes was 0.09 and 0.09&nbsp;N rms. Below
         16&nbsp;&deg;C the z-axis residual had median &minus;0.41&nbsp;N and minimum &minus;1.05&nbsp;N. At
         17.7&nbsp;&deg;C the residual changed from +0.47 to &minus;0.17&nbsp;N (medians over 0.25&nbsp;&deg;C either
         side).
