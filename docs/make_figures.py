@@ -24,7 +24,7 @@
 """
 The figures of the project page (docs/static/figures/fig*.png) from two session folders.
 
-usage: make_figures.py FIRST_SESSION_DIR SECOND_SESSION_DIR
+usage: make_figures.py T1_DIR T2_DIR [T3_DIR ...]   (in trial order; figures 1-3 are from T1)
 """
 
 import sys
@@ -124,40 +124,47 @@ def band_difference(a, b, skip_min):
     return 0.5 * (edges[:-1] + edges[1:])[ok], (mb - ma)[ok, z]
 
 
-def fig_sessions(a, b):
-    za, zb = fz_index(a, raw=True), fz_index(b, raw=True)
-    t_all, d_all = band_difference(a, b, 0.0)
-    t5, d5 = band_difference(a, b, 5.0)
+TRIAL_COLORS = (BLUE, ORANGE, GREEN, "#eda100", "#e87ba4", "#008300")
+PAIR_COLORS = (INK, GREY, "#8e5bd0", "#b3466b", "#4f6f2f", "#2f6f6f")  # distinct from the trials' colours
+
+
+def fig_trials(runs):
+    """Left: raw Fz of every trial against temperature. Right: the difference of every pair at equal temperature,
+    each trial's first 5 min removed."""
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 3.4), gridspec_kw={"wspace": 0.3})
-    ax1.plot(a["T"], a["R"][:, za], ".", color=BLUE, ms=2, label="T1")
-    ax1.plot(b["T"], b["R"][:, zb], ".", color=ORANGE, ms=2, label="T2")
+    for k, d in enumerate(runs):
+        z = fz_index(d, raw=True)
+        ax1.plot(d["T"], d["R"][:, z], ".", color=TRIAL_COLORS[k % 6], ms=2, label=f"T{k + 1}")
     ax1.set_xlabel("tool-flange temperature (°C)")
     ax1.set_ylabel("raw $F_z$")
     ax1.ticklabel_format(axis="y", useOffset=False)
     ax1.legend(markerscale=6)
-    ax2.plot(t_all, d_all, "o-", color=GREY, ms=3, lw=1, label="all data")
-    ax2.plot(t5, d5, "o-", color=INK, ms=3, lw=1, label="first 5 min removed")
-    ax2.plot(t5, d5 - d5[0], "o-", color=BLUE, ms=3, lw=1, label="minus offset at 18 °C")
     ax2.axhline(0, color="#8a8984", lw=0.8)
+    k = 0
+    for i in range(len(runs)):
+        for j in range(i + 1, len(runs)):
+            t, dz = band_difference(runs[i], runs[j], 5.0)
+            ax2.plot(t, dz, "o-", color=PAIR_COLORS[k % 6], ms=3, lw=1, label=f"T{j + 1} − T{i + 1}")
+            k += 1
     ax2.set_xlabel("tool-flange temperature (°C)")
-    ax2.set_ylabel("T2 − T1, raw $F_z$ (N)")
-    ax2.legend(loc="lower right")
+    ax2.set_ylabel("difference, raw $F_z$ (N)")
+    ax2.legend(loc="best")
     save(fig, "fig4_trials.png")
 
 
-def main(first: Path, second: Path) -> None:
+def main(dirs: list[Path]) -> None:
     import yaml
 
     OUT.mkdir(parents=True, exist_ok=True)
-    a, b = cal.load_run(first), cal.load_run(second)
-    c = yaml.safe_load((first / "temperature_calibration.yaml").read_text())
-    fig_temperatures(first)
-    fig_force_vs_temperature(a, c)
+    runs = [cal.load_run(d) for d in dirs]
+    c = yaml.safe_load((dirs[0] / "temperature_calibration.yaml").read_text())
+    fig_temperatures(dirs[0])
+    fig_force_vs_temperature(runs[0], c)
     fig_crossval(c)
-    fig_sessions(a, b)
+    fig_trials(runs)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) < 3:
         sys.exit(__doc__)
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main([Path(a) for a in sys.argv[1:]])

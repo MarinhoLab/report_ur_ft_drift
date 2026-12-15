@@ -43,7 +43,7 @@
               <span class="author-block">Murilo M. Marinho</span>
             </div>
             <div class="is-size-5 publication-authors">
-              <span class="author-block">University of Manchester<br>Live technical report, last updated 14 December 2026</span>
+              <span class="author-block">University of Manchester<br>Live technical report, last updated 15 December 2026</span>
             </div>
             <div class="column has-text-centered">
               <div class="publication-links">
@@ -87,14 +87,15 @@
           <div class="content has-text-justified">
             <p>
               The raw reading of the flange force/torque sensor of a UR3e at rest and the tool-flange and joint
-              temperatures were recorded in two 90-min trials on one day, T1 and T2, each started after the robot had
-              been powered off. In T1 the tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C and the raw z-axis
-              force changed by &minus;84.3&nbsp;N. Its change per &deg;C went from &minus;5.95 to &minus;4.23&nbsp;N/&deg;C.
-              A quadratic in temperature had the lowest blocked 5-fold cross-validation error over temperature bands,
-              0.28&nbsp;N rms. Between the two trials, at equal tool-flange temperature over 16.0&ndash;31.0&nbsp;&deg;C,
-              the raw x- and y-axis forces differed by at most 0.19 and 0.42, and the raw z-axis force by up to 3.40.
-              Excluding the first 5&nbsp;min of each trial, the z-axis difference was 1.72&ndash;3.40, and within
-              &plusmn;1.63 after subtracting its value at 18&nbsp;&deg;C.
+              temperatures were recorded in three 90-min trials, T1 and T2 on one day and T3 on the next, each started
+              after the robot had been powered off. In T1 the tool-flange temperature rose from 15.06 to 31.06&nbsp;&deg;C
+              and the raw z-axis force changed by &minus;84.3&nbsp;N. Its change per &deg;C went from &minus;5.95 to
+              &minus;4.23&nbsp;N/&deg;C. A quadratic in temperature had the lowest blocked 5-fold cross-validation error
+              over temperature bands, 0.28&nbsp;N rms in T1 and 0.16&nbsp;N rms in T3. At equal tool-flange temperature,
+              the raw x- and y-axis forces of the three trials differed by at most 0.19 and 0.42, and the raw z-axis
+              force by up to 3.40. Excluding the first 5&nbsp;min of each trial, the z-axis differences between the
+              three pairs of trials had medians of +2.77, +1.67 and &minus;1.09&nbsp;N and stayed within &plusmn;1.28 of
+              those medians.
             </p>
           </div>
         </div>
@@ -163,9 +164,13 @@
           <tbody>
             <tr><td>T1</td><td>overnight</td><td>15.06</td><td>14.0&ndash;16.25</td><td>&ndash;</td><td>90.0&nbsp;min</td></tr>
             <tr><td>T2</td><td>3&nbsp;h&nbsp;40&nbsp;min</td><td>16.00</td><td>14.75&ndash;16.5</td><td>15.0</td><td>90.0&nbsp;min</td></tr>
+            <tr><td>T3</td><td>overnight</td><td>16.81</td><td>15.5&ndash;18.25</td><td>&ndash;</td><td>90.0&nbsp;min</td></tr>
           </tbody>
         </table>
       </div>
+      <p>
+        Before T3 the arm was powered for a few minutes during two starts that stopped before recording.
+      </p>
       <p>
         The compensated wrench reported by the controller (<code>actual_TCP_force</code>) is not used. It is reset by
         each call to <code>zero_ftsensor()</code>, so over a 90-min window it contains all the drift since that zero, and its
@@ -247,53 +252,59 @@
         17.7&nbsp;&deg;C the residual changed from +0.47 to &minus;0.17&nbsp;N (medians over 0.25&nbsp;&deg;C either
         side).
       </p>
+      <p>
+        The same procedure on T3 (16.8&ndash;31.9&nbsp;&deg;C) also selected the quadratic, with coefficients
+        &minus;6.079 and +0.06895 (&Delta;T from 16.81&nbsp;&deg;C), fit residual 0.14&nbsp;N rms, and cross-validation
+        error 0.25, 0.12, 0.12, 0.12 and 0.16&nbsp;N on its five bands, 0.16&nbsp;N rms overall.
+      </p>
     </div>
   </section>
 
   <section class="section">
     <div class="container is-max-desktop content">
-      <h2 class="title is-3">5. Comparison of the two trials</h2>
+      <h2 class="title is-3">5. Comparison of the trials</h2>
       <p>
-        The raw reading of T2 minus that of T1 was computed in 0.25&nbsp;&deg;C bands of tool-flange
-        temperature (median of each trial per band) over the common range 16.0&ndash;31.0&nbsp;&deg;C, 60 bands.
+        For each pair of trials, the raw reading of the later trial minus that of the earlier one was computed in
+        0.25&nbsp;&deg;C bands of tool-flange temperature (median of each trial per band) over their common range.
       </p>
       <figure class="fig">
-        <img src="static/figures/fig4_trials.png" alt="Raw Fz of both trials against temperature, and their difference" loading="lazy">
-        <figcaption>Raw F<sub>z</sub> against tool-flange temperature (left) and T2 minus T1 per band (right).</figcaption>
+        <img src="static/figures/fig4_trials.png" alt="Raw Fz of the three trials against temperature, and the differences between pairs" loading="lazy">
+        <figcaption>Raw F<sub>z</sub> of each trial against tool-flange temperature (left) and the difference of each pair
+          per band, with the first 5&nbsp;min of each trial removed (right).</figcaption>
       </figure>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>axis</th><th>median</th><th>max |&Delta;|</th><th>slope per &deg;C, T1 / T2</th></tr></thead>
+          <thead><tr><th>pair</th><th>range (&deg;C)</th><th>bands</th><th>x, max |&Delta;|</th><th>y, max |&Delta;|</th><th>z, median</th><th>z, max |&Delta;|</th></tr></thead>
           <tbody>
-            <tr><td>F<sub>x</sub></td><td>&minus;0.03</td><td>0.19</td><td>+0.359 / +0.364</td></tr>
-            <tr><td>F<sub>y</sub></td><td>+0.20</td><td>0.42</td><td>&minus;0.382 / &minus;0.351</td></tr>
-            <tr><td>F<sub>z</sub></td><td>+2.63</td><td>3.40</td><td>&minus;5.19 / &minus;5.01</td></tr>
-            <tr><td>M<sub>x</sub>, M<sub>y</sub>, M<sub>z</sub></td><td>&le;&nbsp;0.02</td><td>&le;&nbsp;0.02</td><td></td></tr>
+            <tr><td>T2 &minus; T1</td><td>16.0&ndash;31.2</td><td>60</td><td>0.19</td><td>0.42</td><td>+2.63</td><td>3.40</td></tr>
+            <tr><td>T3 &minus; T1</td><td>16.8&ndash;31.2</td><td>58</td><td>0.11</td><td>0.35</td><td>+1.58</td><td>2.12</td></tr>
+            <tr><td>T3 &minus; T2</td><td>16.8&ndash;32.0</td><td>61</td><td>0.17</td><td>0.24</td><td>&minus;1.09</td><td>1.45</td></tr>
           </tbody>
         </table>
       </div>
+      <p>Raw reading, in N for z. Torque differences were at most 0.02&nbsp;N&nbsp;m.</p>
       <p>
-        Between 16 and 18&nbsp;&deg;C, which is the first 5&nbsp;min of T2, the F<sub>z</sub> difference went from
-        &minus;2.2 to +1.7. From 18 to 31&nbsp;&deg;C it was between 1.72 and 3.40, with a linear trend of 0.126 per &deg;C.
+        Within the first 5&nbsp;min of T2 (16&ndash;18&nbsp;&deg;C) the z-axis difference T2&nbsp;&minus;&nbsp;T1 went from
+        &minus;2.2 to +1.7. The table below gives the differences with the first 5&nbsp;min of each trial removed.
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>data</th><th>range (&deg;C)</th><th>bands</th><th>median</th><th>max |&Delta;|</th><th>max |&Delta; &minus; median|</th><th>max |&Delta; &minus; &Delta;(18&nbsp;&deg;C)|</th></tr></thead>
+          <thead><tr><th>pair</th><th>range (&deg;C)</th><th>bands</th><th>z, min &ndash; max</th><th>z, median</th><th>max |&Delta; &minus; median|</th><th>max |&Delta; &minus; &Delta;(first band)|</th></tr></thead>
           <tbody>
-            <tr><td>all</td><td>16.0&ndash;31.0</td><td>60</td><td>+2.63</td><td>3.40</td><td>4.84</td><td>&ndash;</td></tr>
-            <tr><td>first 5 min removed</td><td>18.0&ndash;31.0</td><td>53</td><td>+2.77</td><td>3.40</td><td>1.05</td><td>1.63</td></tr>
-            <tr><td>first 10 min removed</td><td>19.4&ndash;31.0</td><td>47</td><td>+2.84</td><td>3.40</td><td>0.88</td><td>&ndash;</td></tr>
+            <tr><td>T2 &minus; T1</td><td>18.0&ndash;31.2</td><td>53</td><td>+1.72 &ndash; +3.40</td><td>+2.77</td><td>1.05</td><td>1.63</td></tr>
+            <tr><td>T3 &minus; T1</td><td>18.0&ndash;31.2</td><td>53</td><td>+0.39 &ndash; +2.12</td><td>+1.67</td><td>1.28</td><td>1.73</td></tr>
+            <tr><td>T3 &minus; T2</td><td>18.0&ndash;32.0</td><td>56</td><td>&minus;1.45 &ndash; &minus;0.92</td><td>&minus;1.09</td><td>0.35</td><td>0.47</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Raw F<sub>z</sub>, T2 minus T1, in N.</p>
+      <p>Raw z-axis reading, in N. The first band is at 18.0&ndash;18.25&nbsp;&deg;C.</p>
     </div>
   </section>
 
   <section class="section hero is-light">
     <div class="container is-max-desktop content">
       <h2 class="title is-3">6. Limitations</h2>
-      <p>The results come from one robot and two trials.</p>
+      <p>The results come from one robot and three trials.</p>
     </div>
   </section>
 
@@ -313,7 +324,7 @@
   type        = {Live technical report},
   year        = {2026},
   month       = dec,
-  note        = {Ongoing, last updated 14 December 2026}
+  note        = {Ongoing, last updated 15 December 2026}
 }</code></pre>
     </div>
   </section>
