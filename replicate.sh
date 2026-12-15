@@ -40,6 +40,11 @@ if [[ ! -f .env ]]; then
     echo "wrote .env (ROBOT_IP=${ROBOT_IP}); edit it for the other settings"
 fi
 
+# the data folder must exist before Docker mounts it, or Docker creates it as root and the
+# recorder (running as HOST_UID) cannot write to it
+data_dir="$(sed -n 's/^DATA_DIR=//p' .env | tail -1)"
+mkdir -p "${data_dir:-./data}" || exit 2
+
 cleanup() { echo; echo "== bringing everything down =="; docker compose down; }
 trap cleanup EXIT
 
