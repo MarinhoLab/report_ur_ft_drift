@@ -1,3 +1,4 @@
 data/
+data_*/
 .env
 __pycache__/
