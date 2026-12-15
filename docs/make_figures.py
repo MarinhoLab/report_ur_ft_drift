@@ -24,7 +24,8 @@
 """
 The figures of the project page (docs/static/figures/fig*.png) from two session folders.
 
-usage: make_figures.py T1_DIR T2_DIR [T3_DIR ...]   (in trial order; figures 1-3 are from T1)
+usage: make_figures.py T1_DIR T2_DIR [T3_DIR ...] [--other R2_T1_DIR ...]
+       (first robot's trials in order, figures 1-4; --other: a second robot's trials, figure 5)
 """
 
 import sys
@@ -134,7 +135,7 @@ def fig_trials(runs):
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 3.4), gridspec_kw={"wspace": 0.3})
     for k, d in enumerate(runs):
         z = fz_index(d, raw=True)
-        ax1.plot(d["T"], d["R"][:, z], ".", color=TRIAL_COLORS[k % 6], ms=2, label=f"T{k + 1}")
+        ax1.plot(d["T"], d["R"][:, z], ".", color=TRIAL_COLORS[k % 6], ms=2, label=f"R1-T{k + 1}")
     ax1.set_xlabel("tool-flange temperature (°C)")
     ax1.set_ylabel("raw $F_z$")
     ax1.ticklabel_format(axis="y", useOffset=False)
@@ -144,7 +145,7 @@ def fig_trials(runs):
     for i in range(len(runs)):
         for j in range(i + 1, len(runs)):
             t, dz = band_difference(runs[i], runs[j], 5.0)
-            ax2.plot(t, dz, "o-", color=PAIR_COLORS[k % 6], ms=3, lw=1, label=f"T{j + 1} − T{i + 1}")
+            ax2.plot(t, dz, "o-", color=PAIR_COLORS[k % 6], ms=3, lw=1, label=f"R1-T{j + 1} − R1-T{i + 1}")
             k += 1
     ax2.set_xlabel("tool-flange temperature (°C)")
     ax2.set_ylabel("difference, raw $F_z$ (N)")
@@ -152,7 +153,24 @@ def fig_trials(runs):
     save(fig, "fig4_trials.png")
 
 
-def main(dirs: list[Path]) -> None:
+def fig_robots(trials, ref_c=22.0):
+    """Raw Fz of every trial relative to its own value at ref_c (the 0.25 °C band starting there), against the
+    tool-flange temperature: compares how the reading changes with temperature across robots, whose absolute raw
+    readings are not comparable (other sensor, other payload). trials: list of (label, run, colour, style)."""
+    fig, ax = plt.subplots(figsize=(6.4, 3.6))
+    for label, d, col, style in trials:
+        z = fz_index(d, raw=True)
+        ref = np.median(d["R"][(d["T"] >= ref_c) & (d["T"] < ref_c + 0.25), z])
+        ax.plot(d["T"], d["R"][:, z] - ref, style, color=col, ms=2, label=label)
+    ax.axvline(ref_c, color="#8a8984", lw=0.8)
+    ax.set_xlabel("tool-flange temperature (°C)")
+    ax.set_ylabel(f"raw $F_z$ − raw $F_z$({ref_c:g} °C) (N)")
+    ax.legend(markerscale=6)
+    save(fig, "fig5_robots.png")
+
+
+def main(dirs: list[Path], other: list[Path] | None = None) -> None:
+    """dirs: the trials of the first robot, in order (figures 1-4); other: trials of a second robot (figure 5)."""
     import yaml
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -162,9 +180,19 @@ def main(dirs: list[Path]) -> None:
     fig_force_vs_temperature(runs[0], c)
     fig_crossval(c)
     fig_trials(runs)
+    if other:
+        trials = [(f"R1-T{k + 1}", d, TRIAL_COLORS[k % 6], ".") for k, d in enumerate(runs)]
+        trials += [(f"R2-T{k + 1}", cal.load_run(d), INK, ".") for k, d in enumerate(other)]
+        fig_robots(trials)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
+    args = sys.argv[1:]
+    if "--other" in args:
+        k = args.index("--other")
+        first, other = args[:k], args[k + 1:]
+    else:
+        first, other = args, []
+    if len(first) < 2:
         sys.exit(__doc__)
-    main([Path(a) for a in sys.argv[1:]])
+    main([Path(a) for a in first], [Path(a) for a in other])
