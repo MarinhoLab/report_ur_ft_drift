@@ -88,7 +88,7 @@
             <p>
               The raw reading of the flange force/torque sensor and the tool-flange and joint temperatures were recorded
               at rest in 90-min trials on two UR3e arms. On one with a payload (R1), three trials were run on
-              two days, each started after the robot had been powered off. In R1-T1 the tool-flange temperature rose
+              two days. In R1-T1 the tool-flange temperature rose
               from 15.06 to 31.06&nbsp;&deg;C and the raw z-axis force changed by &minus;84.3&nbsp;N. Its change per &deg;C
               went from &minus;5.95 to &minus;4.23&nbsp;N/&deg;C. A quadratic in temperature had the lowest blocked 5-fold
               cross-validation error over temperature bands, 0.28&nbsp;N rms in R1-T1 and 0.16&nbsp;N rms in R1-T3. At
@@ -178,18 +178,15 @@
       </div>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
-          <thead><tr><th>trial</th><th>powered off before</th><th>tool flange at start (&deg;C)</th><th>joints at start (&deg;C)</th><th>duration</th></tr></thead>
+          <thead><tr><th>trial</th><th>tool flange at start (&deg;C)</th><th>joints at start (&deg;C)</th><th>duration</th></tr></thead>
           <tbody>
-            <tr><td>R1-T1</td><td>overnight</td><td>15.06</td><td>14.0&ndash;16.25</td><td>90.0&nbsp;min</td></tr>
-            <tr><td>R1-T2</td><td>3&nbsp;h&nbsp;40&nbsp;min</td><td>16.00</td><td>14.75&ndash;16.5</td><td>90.0&nbsp;min</td></tr>
-            <tr><td>R1-T3</td><td>overnight</td><td>16.81</td><td>15.5&ndash;18.25</td><td>90.0&nbsp;min</td></tr>
-            <tr><td>R2-T1</td><td>not recorded</td><td>19.44</td><td>16.75&ndash;21.0</td><td>90.0&nbsp;min</td></tr>
+            <tr><td>R1-T1</td><td>15.06</td><td>14.0&ndash;16.25</td><td>90.0&nbsp;min</td></tr>
+            <tr><td>R1-T2</td><td>16.00</td><td>14.75&ndash;16.5</td><td>90.0&nbsp;min</td></tr>
+            <tr><td>R1-T3</td><td>16.81</td><td>15.5&ndash;18.25</td><td>90.0&nbsp;min</td></tr>
+            <tr><td>R2-T1</td><td>19.44</td><td>16.75&ndash;21.0</td><td>90.0&nbsp;min</td></tr>
           </tbody>
         </table>
       </div>
-      <p>
-        Before R1-T3 the arm was powered for a few minutes during two starts that stopped before recording.
-      </p>
       <p>
         The compensated wrench reported by the controller (<code>actual_TCP_force</code>) is not used. It is reset by
         each call to <code>zero_ftsensor()</code>, so over a 90-min window it contains all the drift since that zero, and its
