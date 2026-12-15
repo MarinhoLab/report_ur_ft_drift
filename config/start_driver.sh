@@ -24,8 +24,9 @@
 #
 # ur_driver service entry point: fills the parameter template from the
 # environment (.env) and launches sas_robot_driver_ur.
-set -eu
+# ROS's setup script reads unset variables: load it before turning on set -u
 source /opt/ros/jazzy/setup.bash
+set -eu
 sed -e "s|__ROBOT_NAME__|${ROBOT_NAME}|" \
     -e "s|__ROBOT_IP__|${ROBOT_IP}|" \
     -e "s|__CALIBRATION_CHECKSUM__|${CALIBRATION_CHECKSUM:-}|" \
