@@ -43,7 +43,7 @@
               <span class="author-block">Murilo M. Marinho</span>
             </div>
             <div class="is-size-5 publication-authors">
-              <span class="author-block">University of Manchester<br>Live technical report, last updated 15 December 2026</span>
+              <span class="author-block">University of Manchester<br>Live technical report, last updated 17 December 2026</span>
             </div>
             <div class="column has-text-centered">
               <div class="publication-links">
@@ -87,8 +87,8 @@
           <div class="content has-text-justified">
             <p>
               The raw reading of the flange force/torque sensor and the tool-flange and joint temperatures were recorded
-              at rest in 90-min trials on two UR3e arms, R1 with a payload and R2 without. Three trials were run on R1,
-              on two days. In R1-T1 the tool-flange temperature rose from 15.03 to 31.03&nbsp;&deg;C and the raw z-axis
+              at rest in 90-min trials on two UR3e arms, R1 with a payload and R2 without. Three trials were run on
+              each arm. In R1-T1 the tool-flange temperature rose from 15.03 to 31.03&nbsp;&deg;C and the raw z-axis
               force changed by &minus;84.3&nbsp;N, at &minus;5.95&nbsp;N per &deg;C in the first 10&nbsp;min and
               &minus;4.23&nbsp;N per &deg;C in the last 10&nbsp;min. Within each trial, a quadratic in temperature had the
               lowest blocked 5-fold cross-validation error over temperature bands, 0.28&nbsp;N rms in R1-T1 and
@@ -96,9 +96,11 @@
               equal tool-flange temperature, the raw x- and y-axis forces of the three trials differed by at most 0.19 and
               0.42&nbsp;N, and the raw z-axis force by up to 3.40&nbsp;N. Excluding the first 5&nbsp;min of each trial, the
               z-axis differences between the three pairs had medians of +2.77, +1.67 and &minus;1.09&nbsp;N and linear
-              trends of +0.126, +0.111 and &minus;0.015&nbsp;N per &deg;C. In one trial on R2 the tool-flange temperature
-              rose from 19.44 to 34.10&nbsp;&deg;C, the raw z-axis force changed by &minus;38.6&nbsp;N, and a cubic had the
-              lowest cross-validation error, 0.13&nbsp;N rms. Between 22 and 31&nbsp;&deg;C the z-axis slope was
+              trends of +0.126, +0.111 and &minus;0.015&nbsp;N per &deg;C. On R2 the raw z-axis
+              force changed by &minus;38.6 to &minus;50.5&nbsp;N, and the lowest cross-validation errors were 0.13 to
+              0.24&nbsp;N rms within each trial. Excluding the first 5&nbsp;min, the z-axis differences between the three
+              pairs of trials on R2 had medians of +0.25, +3.41 and +3.17&nbsp;N and linear trends of +0.058, +0.043 and
+              &minus;0.016&nbsp;N per &deg;C. Between 22 and 31&nbsp;&deg;C the z-axis slope was &minus;2.62 to
               &minus;2.68&nbsp;N per &deg;C on R2 and &minus;4.68 to &minus;4.78&nbsp;N per &deg;C on R1.
             </p>
             <p class="muted">
@@ -115,7 +117,7 @@
     <div class="container is-max-desktop content">
       <h2 class="title is-3">1. To replicate</h2>
       <div class="notification is-info is-light">
-        <strong>The results come from two robots</strong>, with three trials on R1 and one on R2.
+        <strong>The results come from two robots</strong>, with three trials on each.
       </div>
       <div class="notification is-danger is-light">
         <strong>A person must be at the robot for the whole trial</strong>, with the emergency stop within reach.
@@ -181,7 +183,7 @@
           <thead><tr><th>robot</th><th>arm</th><th>controller</th><th>payload</th><th>trials</th></tr></thead>
           <tbody>
             <tr><td>R1</td><td>UR3e</td><td>PolyScope/URControl 5.21</td><td>yes</td><td>R1-T1, R1-T2, R1-T3</td></tr>
-            <tr><td>R2</td><td>UR3e</td><td>PolyScope/URControl 5.14.5</td><td>none</td><td>R2-T1</td></tr>
+            <tr><td>R2</td><td>UR3e</td><td>PolyScope/URControl 5.14.5</td><td>none</td><td>R2-T1, R2-T2, R2-T3</td></tr>
           </tbody>
         </table>
       </div>
@@ -193,6 +195,8 @@
             <tr><td>R1-T2</td><td>16.00 to 32.06</td><td>14.75 to 16.50</td><td>22.50 to 34.00</td><td>90.0</td></tr>
             <tr><td>R1-T3</td><td>16.81 to 31.88</td><td>15.50 to 18.25</td><td>22.25 to 33.75</td><td>90.0</td></tr>
             <tr><td>R2-T1</td><td>19.44 to 34.10</td><td>17.00 to 21.00</td><td>23.00 to 37.00</td><td>90.0</td></tr>
+            <tr><td>R2-T2</td><td>15.27 to 33.47</td><td>14.25 to 16.25</td><td>22.00 to 36.25</td><td>90.0</td></tr>
+            <tr><td>R2-T3</td><td>14.28 to 32.76</td><td>13.25 to 15.50</td><td>21.50 to 35.50</td><td>90.0</td></tr>
           </tbody>
         </table>
       </div>
@@ -201,9 +205,18 @@
         joints in the first and last sample of the recording.
       </p>
       <p>
+        When the data stream stalls, the recorder writes the last received values again. These held values were replaced
+        with NaN and left out of the analysis. A 20&nbsp;Hz sample was treated as held when its reading was older than
+        10&nbsp;ms or all six channels repeated the previous sample. A 1&nbsp;Hz sample was treated as held when its
+        temperatures were older than 0.15&nbsp;s, when all six channels of a wrench repeated the previous sample, or when
+        the 20&nbsp;Hz stream was held at that time. All six trials were checked. R2-T2 had 95 held samples of 108001 at
+        20&nbsp;Hz and 7 of 5400 at 1&nbsp;Hz, from three stalls of up to 1.9&nbsp;s at minutes 24.5, 24.7 and 30.6 and a
+        0.8&nbsp;s pause of the recorder at minute 34.4. The other five trials had none.
+      </p>
+      <p>
         The compensated wrench reported by the controller (<code>actual_TCP_force</code>) was recorded and analysed in
         every trial, and was found not to be useful here. With the arm at rest at a fixed pose, it was a linear function of
-        the raw reading within each trial. A linear fit of each compensated force axis on the six raw channels left 0.007
+        the raw reading within each trial. A linear fit of each compensated force axis on the six raw channels left 0.005
         to 0.029&nbsp;N rms, below the compensated signal's own 1&nbsp;Hz noise of 0.05 to 0.10&nbsp;N, so at rest it
         carries no information beyond the raw reading. It is also reset by each call to <code>zero_ftsensor()</code>, so
         over a 90-min window it contains all the drift since that zero, and its value depends on the temperature at which
@@ -211,7 +224,7 @@
         compared at equal temperature.
       </p>
       <p>
-        In all four trials the compensated z-axis force rose by 1.00&nbsp;N for each unit by which the raw z-axis reading
+        In all six trials the compensated z-axis force rose by 1.00&nbsp;N for each unit by which the raw z-axis reading
         fell (r&nbsp;=&nbsp;&minus;1.00), and the gains from the raw to the compensated x- and y-axis forces were 0.96 to
         1.00. Raw forces are therefore given in N, in the sensor frame, with the raw z-axis reading falling as the
         compensated z-axis force rises.
@@ -394,9 +407,62 @@
         <figcaption>Raw z-axis reading of R2's flange sensor against tool-flange temperature, R2-T1. Cubic fit in
           black.</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">7. Comparison of the trials on R2</h2>
+      <p>
+        The raw readings of the three trials on R2 were compared as in section 5. Over 90&nbsp;min the raw z-axis reading
+        changed by &minus;38.59&nbsp;N in R2-T1, &minus;48.65&nbsp;N in R2-T2 and &minus;50.45&nbsp;N in R2-T3.
+      </p>
+      <figure class="fig">
+        <img src="static/figures/fig8_r2_trials.png" alt="Raw Fz of the three R2 trials against temperature, and the differences between pairs" loading="lazy">
+        <figcaption>Raw F<sub>z</sub> of each trial on R2 against tool-flange temperature (left) and the difference of
+          each pair per band, with the first 5&nbsp;min of each trial removed (right).</figcaption>
+      </figure>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>pair</th><th>range (&deg;C)</th><th>bands</th><th>x, max |&Delta;| (N)</th><th>y, max |&Delta;| (N)</th><th>z, median (N)</th><th>z, max |&Delta;| (N)</th></tr></thead>
+          <tbody>
+            <tr><td>R2-T2 &minus; R2-T1</td><td>19.4 to 33.5</td><td>56</td><td>0.11</td><td>0.17</td><td>+0.22</td><td>0.84</td></tr>
+            <tr><td>R2-T3 &minus; R2-T1</td><td>19.4 to 32.8</td><td>53</td><td>0.10</td><td>0.37</td><td>+3.38</td><td>3.92</td></tr>
+            <tr><td>R2-T3 &minus; R2-T2</td><td>15.3 to 32.8</td><td>69</td><td>0.11</td><td>0.29</td><td>+3.19</td><td>3.84</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Torque differences were at most 0.02&nbsp;N&nbsp;m. The table below gives the z-axis differences with the first
+        5&nbsp;min of each trial removed.
+      </p>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>pair</th><th>range (&deg;C)</th><th>bands</th><th>min to max (N)</th><th>median (N)</th><th>max |&Delta; &minus; median| (N)</th><th>max |&Delta; &minus; &Delta;(first band)| (N)</th><th>trend (N/&deg;C)</th><th>residual sd (N)</th></tr></thead>
+          <tbody>
+            <tr><td>R2-T2 &minus; R2-T1</td><td>21.4 to 33.5</td><td>48</td><td>&minus;0.12 to +0.84</td><td>+0.25</td><td>0.59</td><td>0.83</td><td>+0.058</td><td>0.09</td></tr>
+            <tr><td>R2-T3 &minus; R2-T1</td><td>21.4 to 32.8</td><td>45</td><td>+3.07 to +3.92</td><td>+3.41</td><td>0.51</td><td>0.64</td><td>+0.043</td><td>0.10</td></tr>
+            <tr><td>R2-T3 &minus; R2-T2</td><td>17.7 to 32.8</td><td>60</td><td>+2.81 to +3.42</td><td>+3.17</td><td>0.37</td><td>0.40</td><td>&minus;0.016</td><td>0.11</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The same cross-validation selected the exponential on R2-T2, 0.19&nbsp;N rms (cubic 0.22&nbsp;N, quadratic
+        0.29&nbsp;N), and the cubic on R2-T3, 0.24&nbsp;N rms (quadratic 0.39&nbsp;N, exponential 0.63&nbsp;N). Applied to
+        the other trials on R2, the R2-T1 model left 0.45&nbsp;N rms on R2-T2 and 3.44&nbsp;N rms on R2-T3, the R2-T2 model
+        0.47&nbsp;N rms on R2-T1 and 3.14&nbsp;N rms on R2-T3, and the R2-T3 model 3.59&nbsp;N rms on R2-T1 and
+        3.17&nbsp;N rms on R2-T2.
+      </p>
+    </div>
+  </section>
+
+  <section class="section hero is-light">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">8. Comparison of the two robots</h2>
       <p>
         The figure at the top of the page shows the raw z-axis reading of each trial minus its value at 22&nbsp;&deg;C.
-        R2-T1 reached 22&nbsp;&deg;C after 6.7&nbsp;min, and the trials on R1 after 19.8 to 26.0&nbsp;min.
+        The trials on R2 reached 22&nbsp;&deg;C after 6.7, 16.3 and 19.9&nbsp;min, and the trials on R1 after 19.8 to
+        26.0&nbsp;min.
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
@@ -406,14 +472,15 @@
             <tr><td>R1-T2</td><td>&minus;4.68</td><td>&minus;41.22</td></tr>
             <tr><td>R1-T3</td><td>&minus;4.72</td><td>&minus;41.45</td></tr>
             <tr><td>R2-T1</td><td>&minus;2.68</td><td>&minus;23.69</td></tr>
+            <tr><td>R2-T2</td><td>&minus;2.62</td><td>&minus;23.14</td></tr>
+            <tr><td>R2-T3</td><td>&minus;2.65</td><td>&minus;23.35</td></tr>
           </tbody>
         </table>
       </div>
       <p>
         The slope is a linear fit of the raw z-axis reading over 22.0 to 31.0&nbsp;&deg;C. The change is between the
         medians of the 0.25&nbsp;&deg;C bands starting at 22.0 and at 30.75&nbsp;&deg;C. The two robots differ in sensor,
-        payload, controller version and pose, and R2 has one trial, so the difference between their slopes is not
-        attributed to any one of these.
+        payload, controller version and pose, so the difference between their slopes is not attributed to any one of these.
       </p>
     </div>
   </section>
@@ -434,7 +501,7 @@
   type        = {Live technical report},
   year        = {2026},
   month       = dec,
-  note        = {Ongoing, last updated 15 December 2026}
+  note        = {Ongoing, last updated 17 December 2026}
 }</code></pre>
     </div>
   </section>

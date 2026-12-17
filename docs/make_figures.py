@@ -23,7 +23,8 @@
 # ################################################################
 """
 The figures of the project page (docs/static/figures/fig*.png) from the trial folders: figures 1 to 4 from the first
-robot's trials, figures 5 to 7 when a second robot's trials are given with --other.
+robot's trials, figures 5 to 7 when a second robot's trials are given with --other, figure 8 when there are at least two
+of those.
 
 usage: make_figures.py T1_DIR T2_DIR [T3_DIR ...] [--other R2_T1_DIR ...]
        (the first robot's trials in order, then --other and a second robot's trials)
@@ -64,6 +65,7 @@ def fz_index(d, raw=False):
 
 def fig_temperatures(a, name="fig1_temperatures.png"):
     aux = np.genfromtxt(a / "drift_aux.csv", delimiter=",", names=True)
+    aux = aux[np.isfinite(aux["tool_c"])]  # held readings are NaN (mask_stalls.py)
     t = (aux["wall"] - aux["wall"][0]) / 60.0
     fig, ax = plt.subplots(figsize=(6.4, 3.2))
     for i in range(6):  # 30 s trailing mean, as in the analysis (the thermometers step in 0.0625-0.25 °C)
@@ -133,14 +135,17 @@ def band_difference(a, b, skip_min):
 TRIAL_COLORS = (BLUE, ORANGE, GREEN, "#eda100", "#e87ba4", "#008300")
 PAIR_COLORS = (INK, GREY, "#8e5bd0", "#b3466b", "#4f6f2f", "#2f6f6f")  # distinct from the trials' colours
 
+R2_COLORS = (INK, "#8e5bd0", GREY)
+R2_PAIR_COLORS = ("#b3466b", "#4f6f2f", "#2f6f6f")
 
-def fig_trials(runs):
+
+def fig_trials(runs, robot="R1", colors=TRIAL_COLORS, pair_colors=PAIR_COLORS, name="fig4_trials.png"):
     """Left: raw Fz of every trial against temperature. Right: the difference of every pair at equal temperature,
     each trial's first 5 min removed."""
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 3.4), gridspec_kw={"wspace": 0.3})
     for k, d in enumerate(runs):
         z = fz_index(d, raw=True)
-        ax1.plot(d["T"], d["R"][:, z], ".", color=TRIAL_COLORS[k % 6], ms=2, label=f"R1-T{k + 1}")
+        ax1.plot(d["T"], d["R"][:, z], ".", color=colors[k % len(colors)], ms=2, label=f"{robot}-T{k + 1}")
     ax1.set_xlabel("tool-flange temperature (°C)")
     ax1.set_ylabel("raw $F_z$ (N)")
     ax1.ticklabel_format(axis="y", useOffset=False)
@@ -150,12 +155,13 @@ def fig_trials(runs):
     for i in range(len(runs)):
         for j in range(i + 1, len(runs)):
             t, dz = band_difference(runs[i], runs[j], 5.0)
-            ax2.plot(t, dz, "o-", color=PAIR_COLORS[k % 6], ms=3, lw=1, label=f"R1-T{j + 1} − R1-T{i + 1}")
+            ax2.plot(t, dz, "o-", color=pair_colors[k % len(pair_colors)], ms=3, lw=1,
+                     label=f"{robot}-T{j + 1} − {robot}-T{i + 1}")
             k += 1
     ax2.set_xlabel("tool-flange temperature (°C)")
     ax2.set_ylabel("difference, raw $F_z$ (N)")
     ax2.legend(loc="best")
-    save(fig, "fig4_trials.png")
+    save(fig, name)
 
 
 def fig_robots(trials, ref_c=22.0):
@@ -175,7 +181,7 @@ def fig_robots(trials, ref_c=22.0):
 
 
 def main(dirs: list[Path], other: list[Path] | None = None) -> None:
-    """dirs: the trials of the first robot, in order (figures 1-4); other: trials of a second robot (figure 5)."""
+    """dirs: the trials of the first robot, in order (figures 1-4); other: trials of a second robot (figures 5-8)."""
     import yaml
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -187,11 +193,14 @@ def main(dirs: list[Path], other: list[Path] | None = None) -> None:
     fig_trials(runs)
     if other:
         trials = [(f"R1-T{k + 1}", d, TRIAL_COLORS[k % 6], ".") for k, d in enumerate(runs)]
-        trials += [(f"R2-T{k + 1}", cal.load_run(d), INK, ".") for k, d in enumerate(other)]
+        runs2 = [cal.load_run(d) for d in other]
+        trials += [(f"R2-T{k + 1}", d, R2_COLORS[k % 3], ".") for k, d in enumerate(runs2)]
         fig_robots(trials)
         c2 = yaml.safe_load((other[0] / "temperature_calibration.yaml").read_text())
         fig_temperatures(other[0], "fig6_r2_temperatures.png")
-        fig_force_vs_temperature(cal.load_run(other[0]), c2, "fig7_r2_force_vs_temperature.png")
+        fig_force_vs_temperature(runs2[0], c2, "fig7_r2_force_vs_temperature.png")
+        if len(runs2) > 1:
+            fig_trials(runs2, "R2", R2_COLORS, R2_PAIR_COLORS, "fig8_r2_trials.png")
 
 
 if __name__ == "__main__":

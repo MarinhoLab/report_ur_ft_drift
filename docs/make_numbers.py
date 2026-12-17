@@ -62,6 +62,8 @@ def trial(run_dir: Path) -> dict:
     d = cal.load_run(run_dir)
     aux = np.genfromtxt(run_dir / "drift_aux.csv", delimiter=",", names=True)
     w = np.genfromtxt(run_dir / "wrench.csv", delimiter=",", skip_header=1)
+    held = [int((~np.isfinite(w[:, 1:7]).all(axis=1)).sum()), int((~np.isfinite(aux["raw_fz"])).sum())]
+    aux = aux[np.isfinite(aux["tool_c"]) & np.isfinite(aux["raw_fz"])]  # held readings are NaN (mask_stalls.py)
     rec = (aux["wall"] >= w[0, 0]) & (aux["wall"] <= w[-1, 0])
     names = [cal.AXES[i] for i in d["raw_axes"]]
     t, T, R = d["t_min"], d["T"], d["R"]
@@ -71,6 +73,7 @@ def trial(run_dir: Path) -> dict:
     out = {
         "run": run_dir.name,
         "minutes": r(t[-1], 2),
+        "held_readings_set_to_nan": {"wrench_20hz": held[0], "raw_and_temperatures_1hz": held[1]},
         "tool_c_smoothed": [r(T[0], 2), r(T[-1], 2)],
         "joints_c_start": [r(v, 2) for v in joints[0]],
         "joints_c_end": [r(v, 2) for v in joints[-1]],
