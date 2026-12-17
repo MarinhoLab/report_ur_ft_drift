@@ -35,6 +35,7 @@ docs/numbers.yaml (and printed):
                each trial's selected model applied to the robot's other trials (rms error)
 
 usage: make_numbers.py R1_T1_DIR R1_T2_DIR [...] [--other R2_T1_DIR ...]   (same order as make_figures.py)
+       make_numbers.py --other R2_T1_DIR ...   (R2 only: R1's numbers are kept from the existing numbers.yaml)
 """
 
 import sys
@@ -174,9 +175,9 @@ def main() -> None:
     args = sys.argv[1:]
     k = args.index("--other") if "--other" in args else len(args)
     first, other = [Path(a) for a in args[:k]], [Path(a) for a in args[k + 1:]]
-    if len(first) < 1:
+    if not first and not other:
         sys.exit(__doc__)
-    numbers = {"R1": robot("R1", first)}
+    numbers = {"R1": robot("R1", first) if first else yaml.safe_load((HERE / "numbers.yaml").read_text())["R1"]}
     if other:
         numbers["R2"] = robot("R2", other)
     text = yaml.safe_dump(numbers, sort_keys=False, width=120)

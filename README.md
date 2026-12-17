@@ -135,7 +135,7 @@ the sas image, the analysis can move into it.
 
 Repository: https://github.com/MarinhoLab/report_ur_ft_drift. A preview, meant to move into
 `sas_robot_driver_ur`. `replicate.sh`, the `ur_driver` service and the recorder recorded R1-T3
-(PolyScope 5.21) and R2-T1 (PolyScope 5.14.5) on two UR3e arms. R1-T1 and R1-T2 were recorded
+(PolyScope 5.21) and R2-T1 to R2-T3 (PolyScope 5.14.5) on two UR3e arms. R1-T1 and R1-T2 were recorded
 with an earlier set of scripts in another repository that writes the same files. Each robot's
 trials are kept in their own data folder (`DATA_DIR`), so that the analysis does not compare
 trials across robots.
