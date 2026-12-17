@@ -71,8 +71,9 @@ session is compared with it at the same flange temperatures.
 runs/<stamp>/        one session
   run.json           conditions and provenance (date, time, session, note, robot, settings,
                      recorder version, image, host)
-  wrench.csv         the compensated wrench at RATE_HZ
-  drift_aux.csv      1 Hz: temperatures, raw reading, compensated wrench
+  wrench.csv         the compensated wrench at RATE_HZ (NaN where the stream stalled)
+  drift_aux.csv      1 Hz: temperatures, raw reading, compensated wrench (NaN likewise)
+  *_as_recorded.csv  the two files before the NaNs, only when there was a stall (mask_stalls.py)
   zero.log           the zero (ZERO=yes)
   outcome.json       completed / completed_with_incidents / stopped_early / failed
   results.yaml, *.png, support_table.md     (analysis) the drift per minute, the temperatures
@@ -123,7 +124,7 @@ compose.yml, .env.example     the three services and their settings
 config/                       the driver's parameter template and start script
 recorder/ft_drift_recorder.py one session, through sas clients (runs in the sas image)
 analysis/                     the analysis image: Dockerfile, analyze.sh and the
-                              report_ur_ft_drift/ scripts (analyze_drift, analyze_temperature,
+                              report_ur_ft_drift/ scripts (mask_stalls, analyze_drift, analyze_temperature,
                               calibrate_temperature, compare_raw_sessions, campaign)
 ```
 
@@ -135,7 +136,7 @@ the sas image, the analysis can move into it.
 
 Repository: https://github.com/MarinhoLab/report_ur_ft_drift. A preview, meant to move into
 `sas_robot_driver_ur`. `replicate.sh`, the `ur_driver` service and the recorder recorded R1-T3
-(PolyScope 5.21) and R2-T1 (PolyScope 5.14.5) on two UR3e arms. R1-T1 and R1-T2 were recorded
+(PolyScope 5.21) and R2-T1 to R2-T3 (PolyScope 5.14.5) on two UR3e arms. R1-T1 and R1-T2 were recorded
 with an earlier set of scripts in another repository that writes the same files. Each robot's
 trials are kept in their own data folder (`DATA_DIR`), so that the analysis does not compare
 trials across robots.

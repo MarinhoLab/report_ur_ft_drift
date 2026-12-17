@@ -182,13 +182,17 @@ def load(run_dir: Path) -> np.ndarray | None:
 
 
 def results_of(d: np.ndarray, run: dict, lines: list[str], incidents: list[dict]) -> tuple[dict, tuple]:
-    t, F, ages = d[:, 0] - d[0, 0], d[:, 1:4], d[:, 7]
+    ages, all_min = d[:, 7], (d[:, 0] - d[0, 0]) / 60.0
+    ok = np.isfinite(d[:, 1:7]).all(axis=1)  # held readings are NaN (mask_stalls.py)
+    t, F = (d[:, 0] - d[0, 0])[ok], d[ok, 1:4]
     t_min = t / 60.0
     minutes, drift = per_minute(t_min, F)
 
-    lines.append(f"samples {len(t)}, duration {t[-1] / 60:.1f} min ({len(t) / t[-1]:.1f} Hz); "
+    lines.append(f"samples {len(d)} ({int((~ok).sum())} held, set to NaN), "
+                 f"duration {t[-1] / 60:.1f} min ({len(d) / t[-1]:.1f} Hz); "
                  f"reading age median {np.nanmedian(ages) * 1e3:.0f} ms, worst {np.nanmax(ages):.2f} s")
-    bins = [np.std(F[(t >= s) & (t < s + 1)], axis=0) for s in range(int(t[-1]) - 1)]
+    seconds = [F[(t >= s) & (t < s + 1)] for s in range(int(t[-1]) - 1)]
+    bins = [np.std(f, axis=0) for f in seconds if len(f) >= 5]  # a second with most readings held is left out
     noise = np.median(np.array(bins), axis=0) if bins else np.full(3, np.nan)
     lines.append("1-s noise (median std): " + "  ".join(f"{a} {v:.4f}" for a, v in zip(AXES, noise, strict=True)) + " N")
     start, end = np.median(F[t <= 10.0], axis=0), np.median(F[t >= t[-1] - 10.0], axis=0)
@@ -217,23 +221,24 @@ def results_of(d: np.ndarray, run: dict, lines: list[str], incidents: list[dict]
     planned = run.get("minutes")
     quality = {
         "coverage_of_planned": round(float(t[-1] / 60.0 / planned), 3) if planned else None,
+        "held_readings_set_to_nan": int((~ok).sum()),
         "stale_readings": int(stale.sum()),
         "stale_threshold_s": STALE_S,
         "recording_gaps": len(gaps),
         "longest_gap_s": round(float(gaps.max()), 2) if len(gaps) else 0.0,
     }
     if stale.any():
-        incidents.append({"minute": round(float(t_min[np.argmax(stale)]), 2), "kind": "hardware",
+        incidents.append({"minute": round(float(all_min[np.argmax(stale)]), 2), "kind": "hardware",
                           "message": f"{int(stale.sum())} readings older than {STALE_S} s "
                                      f"(worst {np.nanmax(ages):.1f} s): the sensor stream stalled"})
     if len(gaps):
-        incidents.append({"minute": round(float(t_min[1:][dt > STALE_S][0]), 2), "kind": "software",
+        incidents.append({"minute": round(float(all_min[1:][dt > STALE_S][0]), 2), "kind": "software",
                           "message": f"{len(gaps)} recording gaps over {STALE_S} s (longest {gaps.max():.1f} s)"})
 
     results = {
-        "samples": len(t),
+        "samples": len(d),
         "duration_min": round(float(t[-1] / 60.0), 3),
-        "sample_rate_hz": round(float(len(t) / t[-1]), 2),
+        "sample_rate_hz": round(float(len(d) / t[-1]), 2),
         "reading_age_s": {"median": round(float(np.nanmedian(ages)), 4), "max": round(float(np.nanmax(ages)), 4)},
         "noise_1s_std_n": axes(noise),
         "start_first_10s_median_n": axes(start),

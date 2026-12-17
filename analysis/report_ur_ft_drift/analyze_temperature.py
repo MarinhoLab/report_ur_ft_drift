@@ -73,6 +73,7 @@ def load(run_dir: Path):
         t0 = w[0, 0]
     else:
         t0 = a["wall"][0]
+    a = a[np.isfinite(a["tool_c"]) & np.isfinite(a["raw_fz"]) & np.isfinite(a["tcp_fz"])]  # held: NaN (mask_stalls.py)
     if a.size < 10:
         return None
     t_min = (a["wall"] - t0) / 60.0

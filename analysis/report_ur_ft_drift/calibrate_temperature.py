@@ -140,7 +140,10 @@ def load_run(run_dir: Path, t_ref: float | None = None) -> dict:
         raise FileNotFoundError(f"{aux}: the run has no temperature log")
     with np.errstate(all="ignore"):
         a = np.genfromtxt(aux, delimiter=",", names=True)
-    a = a[np.isfinite(a["tool_c"]) & np.isfinite(a["tcp_fz"])]
+    ok = np.isfinite(a["tool_c"]) & np.isfinite(a["tcp_fz"])
+    if "raw_fz" in a.dtype.names and np.isfinite(a["raw_fz"]).any():
+        ok &= np.isfinite(a["raw_fz"])  # held readings are NaN (mask_stalls.py)
+    a = a[ok]
     wfile = run_dir / "wrench.csv"
     w = np.genfromtxt(wfile, delimiter=",", skip_header=1) if wfile.is_file() else None
     if w is not None and w.ndim == 2 and len(w):

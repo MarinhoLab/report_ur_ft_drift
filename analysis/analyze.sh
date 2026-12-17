@@ -25,6 +25,7 @@
 # analysis service entry point: analyse one session and update the campaign.
 #   RUN=<stamp> (default: the latest folder in /data/runs)
 #
+#   0. held readings (a stalled stream) set to NaN (mask_stalls.py)
 #   1. per-run analysis: drift per minute, temperatures, support table, figures
 #      (analyze_drift.py, analyze_temperature.py) -> results.yaml
 #   2. the campaign ledger (campaign.py record): numbered, dated, with provenance
@@ -47,6 +48,7 @@ fi
 [[ -n "$RUN_DIR" && -d "$RUN_DIR" ]] || { echo "no session to analyse in $RUNS"; exit 2; }
 echo "== $RUN_DIR =="
 
+python3 "$A/mask_stalls.py" "$RUN_DIR" || { echo "mask_stalls.py failed - stopping"; exit 2; }
 python3 "$A/analyze_drift.py" "$RUN_DIR"
 rc=$?  # 0 gate passed, 1 gate failed (a result, not an error)
 (( rc <= 1 )) || echo "analyze_drift.py failed (exit $rc) - continuing"
