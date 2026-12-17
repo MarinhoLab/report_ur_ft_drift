@@ -90,16 +90,18 @@
               at rest in 90-min trials on two UR3e arms, R1 with a payload and R2 without. Three trials were run on
               each arm. In R1-T1 the tool-flange temperature rose from 15.03 to 31.03&nbsp;&deg;C and the raw z-axis
               force changed by &minus;84.3&nbsp;N, at &minus;5.95&nbsp;N per &deg;C in the first 10&nbsp;min and
-              &minus;4.23&nbsp;N per &deg;C in the last 10&nbsp;min. Within each trial, a quadratic in temperature had the
-              lowest blocked 5-fold cross-validation error over temperature bands, 0.28&nbsp;N rms in R1-T1 and
-              0.16&nbsp;N rms in R1-T3. Applied to another trial on R1, the same models left 1.18 to 2.93&nbsp;N rms. At
-              equal tool-flange temperature, the raw x- and y-axis forces of the three trials differed by at most 0.19 and
+              &minus;4.23&nbsp;N per &deg;C in the last 10&nbsp;min. Within each trial on R1, a quadratic in temperature
+              had the lowest blocked 5-fold cross-validation error over temperature bands, 0.28, 0.55 and 0.16&nbsp;N rms.
+              Applied to another trial on R1, these models left 1.14 to 2.93&nbsp;N rms. At
+              equal tool-flange temperature, the raw x- and y-axis forces of the three trials on R1 differed by at most 0.19 and
               0.42&nbsp;N, and the raw z-axis force by up to 3.40&nbsp;N. Excluding the first 5&nbsp;min of each trial, the
               z-axis differences between the three pairs had medians of +2.77, +1.67 and &minus;1.09&nbsp;N and linear
               trends of +0.126, +0.111 and &minus;0.015&nbsp;N per &deg;C. On R2 the raw z-axis
-              force changed by &minus;38.6 to &minus;50.5&nbsp;N, and the lowest cross-validation errors were 0.13 to
-              0.24&nbsp;N rms within each trial. Excluding the first 5&nbsp;min, the z-axis differences between the three
-              pairs of trials on R2 had medians of +0.25, +3.41 and +3.17&nbsp;N and linear trends of +0.058, +0.043 and
+              force changed by &minus;38.6 to &minus;50.5&nbsp;N, and the lowest cross-validation errors were 0.13,
+              0.19 and 0.24&nbsp;N rms, with a cubic in two trials and an exponential in one. Applied to another trial on
+              R2, these models left 0.45 to 3.59&nbsp;N rms. At equal tool-flange temperature, the raw x- and y-axis forces
+              of the three trials on R2 differed by at most 0.11 and 0.37&nbsp;N, and the raw z-axis force by up to
+              3.92&nbsp;N. Excluding the first 5&nbsp;min of each trial, the z-axis differences between the three pairs had medians of +0.25, +3.41 and +3.17&nbsp;N and linear trends of +0.058, +0.043 and
               &minus;0.016&nbsp;N per &deg;C. Between 22 and 31&nbsp;&deg;C the z-axis slope was &minus;2.62 to
               &minus;2.68&nbsp;N per &deg;C on R2 and &minus;4.68 to &minus;4.78&nbsp;N per &deg;C on R1.
             </p>
@@ -275,18 +277,23 @@
 
   <section class="section hero is-light">
     <div class="container is-max-desktop content">
-      <h2 class="title is-3">4. Model selection</h2>
+      <h2 class="title is-3">4. Model selection on R1</h2>
       <p>
         Linear, first-order-lag, exponential, quadratic and cubic models of the raw reading against the tool-flange
-        temperature were fitted to R1-T1. They were compared by blocked 5-fold cross-validation, in which the temperature
-        range was divided into five bands of equal width (3.2&nbsp;&deg;C) and each band was predicted by the model fitted
-        to the other four. The model with the lowest z-axis rms error over all samples was selected, or a model with fewer
-        parameters within 10&nbsp;% of it. The bands hold 671, 743, 904, 1210 and 1872 samples from the coldest to the
-        warmest. The lag model passes the unsmoothed flange temperature through a first-order lag. Its fitted time constant
-        was 0.25&nbsp;min, the lower limit of the search grid, so it coincided with the linear model.
+        temperature were fitted to each trial. They were compared by blocked 5-fold cross-validation, in which the
+        temperature range was divided into five bands of equal width and each band was predicted by the model fitted to the
+        other four. The model with the lowest z-axis rms error over all samples was selected, or a model with fewer
+        parameters within 10&nbsp;% of it. The lag model passes the unsmoothed flange temperature through a first-order
+        lag.
+      </p>
+      <p>
+        In R1-T1 the bands are 3.2&nbsp;&deg;C wide and hold 671, 743, 904, 1210 and 1872 samples from the
+        coldest to the warmest. The fitted time constants of the lag model in the three trials were 0.25, 0.67
+        and 0.25&nbsp;min (the search grid starts at 0.25&nbsp;min), and its errors were within 0.02&nbsp;N of the
+        linear model's.
       </p>
       <figure class="fig">
-        <img src="static/figures/fig3_crossvalidation.png" alt="Cross-validation error per held-out temperature band for four models" loading="lazy">
+        <img src="static/figures/fig3_crossvalidation.png" alt="Cross-validation error of R1-T1 per held-out temperature band for four models" loading="lazy">
         <figcaption>Raw F<sub>z</sub> rms error on each held-out band, R1-T1. The lag model is not shown.</figcaption>
       </figure>
       <div class="table-scroll">
@@ -300,25 +307,53 @@
           </tbody>
         </table>
       </div>
-      <p>The table gives the raw F<sub>z</sub> rms error in N. The selected model was the quadratic</p>
-      <div class="eq">F<sub>z</sub>(T) = 24921.00 &minus; 6.478&nbsp;&Delta;T + 0.07117&nbsp;&Delta;T&sup2; &nbsp;[N, raw], &nbsp;&Delta;T = T &minus; 15.025&nbsp;&deg;C,</div>
       <p>
-        with fit residual 0.18&nbsp;N rms. Its cross-validation error on the x and y axes was 0.09 and 0.09&nbsp;N rms.
-        Below 16&nbsp;&deg;C the z-axis residual had median &minus;0.41&nbsp;N and minimum &minus;1.05&nbsp;N. From the
-        band 17.40 to 17.65&nbsp;&deg;C to the band 17.75 to 18.00&nbsp;&deg;C, the median residual changed from +0.47 to
-        &minus;0.17&nbsp;N. Over minutes 8.2 to 9.3 of R1-T1 the flange reading stayed between 17.56 and 17.75&nbsp;&deg;C,
-        while the raw z-axis force fell at 1.55&nbsp;N/min.
+        The table gives the raw F<sub>z</sub> rms error of R1-T1 in N, with the selected model in bold. The next table
+        gives, for each trial on R1, the error over all bands, then for the selected model the rms residual of the fit, the
+        cross-validation error on the x and y axes, and the median and range of the z-axis residual over the first
+        1&nbsp;&deg;C of the warm-up, all in N.
+      </p>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>trial</th><th>linear</th><th>exponential</th><th>quadratic</th><th>cubic</th><th>fit residual</th><th>x</th><th>y</th><th>z residual, first 1&nbsp;&deg;C</th></tr></thead>
+          <tbody>
+            <tr><td>R1-T1</td><td>2.80</td><td>0.67</td><td><strong>0.28</strong></td><td>0.42</td><td>0.18</td><td>0.09</td><td>0.09</td><td>&minus;0.40 (&minus;1.05 to +0.18)</td></tr>
+            <tr><td>R1-T2</td><td>2.49</td><td>0.71</td><td><strong>0.55</strong></td><td>0.73</td><td>0.32</td><td>0.08</td><td>0.07</td><td>&minus;1.30 (&minus;3.73 to &minus;0.08)</td></tr>
+            <tr><td>R1-T3</td><td>2.43</td><td>0.28</td><td><strong>0.16</strong></td><td>0.17</td><td>0.14</td><td>0.12</td><td>0.08</td><td>+0.06 (&minus;0.60 to +0.36)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The selected models are as follows, with &Delta;T = T &minus; T<sub>0</sub>.</p>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>trial</th><th>selected model</th><th>F<sub>z</sub>(T) [N, raw]</th><th>T<sub>0</sub> (&deg;C)</th></tr></thead>
+          <tbody>
+            <tr><td>R1-T1</td><td>quadratic</td><td>24921.00 &minus; 6.478&nbsp;&Delta;T + 0.07117&nbsp;&Delta;T&sup2;</td><td>15.025</td></tr>
+            <tr><td>R1-T2</td><td>quadratic</td><td>24915.77 &minus; 6.088&nbsp;&Delta;T + 0.06538&nbsp;&Delta;T&sup2;</td><td>16.000</td></tr>
+            <tr><td>R1-T3</td><td>quadratic</td><td>24910.27 &minus; 6.079&nbsp;&Delta;T + 0.06895&nbsp;&Delta;T&sup2;</td><td>16.812</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        In R1-T1 the largest change of the median residual between neighbouring 0.25&nbsp;&deg;C bands was
+        from +0.21 to &minus;0.17&nbsp;N between the bands starting at 17.50 and 17.75&nbsp;&deg;C. Over
+        minutes 8.2 to 9.3 the flange reading stayed between 17.56 and 17.75&nbsp;&deg;C, while the raw z-axis force fell at
+        1.55&nbsp;N/min.
       </p>
       <p>
-        The same procedure on R1-T3 (16.8 to 31.9&nbsp;&deg;C) also selected the quadratic, with coefficients
-        &minus;6.079 and +0.06895 (&Delta;T from 16.8125&nbsp;&deg;C), fit residual 0.14&nbsp;N rms, and cross-validation
-        error 0.25, 0.12, 0.12, 0.12 and 0.16&nbsp;N on its five bands, 0.16&nbsp;N rms overall.
+        The cross-validation bands lie along one warm-up, so they test a model within its own trial. The table below gives
+        the z-axis rms error in N of each trial's model applied to the other trials on R1.
       </p>
-      <p>
-        The cross-validation bands lie along one warm-up, so they test a model within its own trial. Applied to the other
-        trials on R1, the R1-T1 quadratic left 2.93&nbsp;N rms on R1-T2 and 1.79&nbsp;N rms on R1-T3, and the R1-T3
-        quadratic left 1.68&nbsp;N rms on R1-T1 and 1.18&nbsp;N rms on R1-T2.
-      </p>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>model from</th><th>on R1-T1</th><th>on R1-T2</th><th>on R1-T3</th></tr></thead>
+          <tbody>
+            <tr><td>R1-T1</td><td>&ndash;</td><td>2.93</td><td>1.79</td></tr>
+            <tr><td>R1-T2</td><td>2.76</td><td>&ndash;</td><td>1.14</td></tr>
+            <tr><td>R1-T3</td><td>1.68</td><td>1.18</td><td>&ndash;</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -348,7 +383,9 @@
       <p>Torque differences were at most 0.02&nbsp;N&nbsp;m.</p>
       <p>
         Between 16.0 and 18.0&nbsp;&deg;C, which R1-T2 crossed in its first 5&nbsp;min, the z-axis difference
-        R1-T2&nbsp;&minus;&nbsp;R1-T1 rose from &minus;2.21 to +1.81&nbsp;N. The table below gives the z-axis differences
+        R1-T2&nbsp;&minus;&nbsp;R1-T1 rose from &minus;2.21 to +1.81&nbsp;N. Between 16.75 and 18.0&nbsp;&deg;C, crossed by
+        R1-T3 in its first 5&nbsp;min, R1-T3&nbsp;&minus;&nbsp;R1-T1 was +0.32 to +0.61&nbsp;N and
+        R1-T3&nbsp;&minus;&nbsp;R1-T2 went from &minus;0.19 to &minus;1.20&nbsp;N. The table below gives the z-axis differences
         with the first 5&nbsp;min of each trial removed, and the slope and residual standard deviation of a linear fit of
         the difference against temperature.
       </p>
@@ -396,23 +433,95 @@
         </table>
       </div>
       <p>
-        The columns are defined as in section 3. With the same cross-validation (bands 19.4 to 22.4, 22.4 to 25.3, 25.3
-        to 28.2, 28.2 to 31.2 and 31.2 to 34.1&nbsp;&deg;C, with 467, 576, 762, 1122 and 2473 samples), the cubic had the
-        lowest error, 0.13&nbsp;N rms (0.13, 0.12, 0.13, 0.13 and 0.14&nbsp;N per band), against 0.22&nbsp;N for the
-        quadratic, 0.30&nbsp;N for the exponential and 1.13&nbsp;N for the linear model. Its coefficients are &minus;3.007,
-        +0.01207 and +0.000833 (&Delta;T from 19.4375&nbsp;&deg;C), with fit residual 0.13&nbsp;N rms.
+        The columns are defined as in section 3. From the first to the last window, dT/dt decreased by a factor of 8.1 and
+        the magnitude of the ratio by a factor of 1.8, while the joint spread increased from 5.75 to 13.75&nbsp;&deg;C.
       </p>
       <figure class="fig">
         <img src="static/figures/fig7_r2_force_vs_temperature.png" alt="Raw Fz of R2-T1 against tool-flange temperature, with a cubic fit" loading="lazy">
         <figcaption>Raw z-axis reading of R2's flange sensor against tool-flange temperature, R2-T1. Cubic fit in
-          black.</figcaption>
+          black (section 7).</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="section">
     <div class="container is-max-desktop content">
-      <h2 class="title is-3">7. Comparison of the trials on R2</h2>
+      <h2 class="title is-3">7. Model selection on R2</h2>
+      <p>
+        The models, the cross-validation and the selection rule are those of section 4.
+      </p>
+      <p>
+        In R2-T1 the bands are 2.9&nbsp;&deg;C wide and hold 467, 576, 762, 1122 and 2473 samples from the
+        coldest to the warmest. The fitted time constants of the lag model in the three trials were 0.25, 0.28
+        and 0.25&nbsp;min (the search grid starts at 0.25&nbsp;min), and its errors were within 0.02&nbsp;N of the
+        linear model's.
+      </p>
+      <figure class="fig">
+        <img src="static/figures/fig9_r2_crossvalidation.png" alt="Cross-validation error of R2-T1 per held-out temperature band for four models" loading="lazy">
+        <figcaption>Raw F<sub>z</sub> rms error on each held-out band, R2-T1. The lag model is not shown.</figcaption>
+      </figure>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>model</th><th>19.4&ndash;22.4</th><th>22.4&ndash;25.3</th><th>25.3&ndash;28.2</th><th>28.2&ndash;31.2</th><th>31.2&ndash;34.1&nbsp;&deg;C</th><th>all</th></tr></thead>
+          <tbody>
+            <tr><td>linear</td><td>1.68</td><td>0.26</td><td>0.68</td><td>0.67</td><td>1.38</td><td>1.13</td></tr>
+            <tr><td>exponential</td><td>0.60</td><td>0.17</td><td>0.15</td><td>0.22</td><td>0.31</td><td>0.30</td></tr>
+            <tr><td>quadratic</td><td>0.32</td><td>0.17</td><td>0.13</td><td>0.15</td><td>0.26</td><td>0.22</td></tr>
+            <tr><td>cubic</td><td>0.13</td><td>0.12</td><td>0.13</td><td>0.13</td><td>0.14</td><td><strong>0.13</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The table gives the raw F<sub>z</sub> rms error of R2-T1 in N, with the selected model in bold. The next table
+        gives, for each trial on R2, the error over all bands, then for the selected model the rms residual of the fit, the
+        cross-validation error on the x and y axes, and the median and range of the z-axis residual over the first
+        1&nbsp;&deg;C of the warm-up, all in N.
+      </p>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>trial</th><th>linear</th><th>exponential</th><th>quadratic</th><th>cubic</th><th>fit residual</th><th>x</th><th>y</th><th>z residual, first 1&nbsp;&deg;C</th></tr></thead>
+          <tbody>
+            <tr><td>R2-T1</td><td>1.13</td><td>0.30</td><td>0.22</td><td><strong>0.13</strong></td><td>0.13</td><td>0.15</td><td>0.23</td><td>&minus;0.02 (&minus;0.35 to +0.24)</td></tr>
+            <tr><td>R2-T2</td><td>1.42</td><td><strong>0.19</strong></td><td>0.29</td><td>0.22</td><td>0.18</td><td>0.09</td><td>0.23</td><td>&minus;0.46 (&minus;0.87 to +0.06)</td></tr>
+            <tr><td>R2-T3</td><td>1.45</td><td>0.63</td><td>0.39</td><td><strong>0.24</strong></td><td>0.16</td><td>0.10</td><td>0.07</td><td>&minus;0.16 (&minus;0.53 to +0.36)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The selected models are as follows, with &Delta;T = T &minus; T<sub>0</sub>.</p>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>trial</th><th>selected model</th><th>F<sub>z</sub>(T) [N, raw]</th><th>T<sub>0</sub> (&deg;C)</th></tr></thead>
+          <tbody>
+            <tr><td>R2-T1</td><td>cubic</td><td>18720.08 &minus; 3.007&nbsp;&Delta;T + 0.01207&nbsp;&Delta;T&sup2; + 0.000833&nbsp;&Delta;T&sup3;</td><td>19.438</td></tr>
+            <tr><td>R2-T2</td><td>exponential</td><td>18732.90 &minus; 3.267&nbsp;(exp(b&nbsp;&Delta;T) &minus; 1)/b with b = &minus;0.02 per &deg;C</td><td>15.266</td></tr>
+            <tr><td>R2-T3</td><td>cubic</td><td>18738.84 &minus; 3.018&nbsp;&Delta;T &minus; 0.00595&nbsp;&Delta;T&sup2; + 0.001093&nbsp;&Delta;T&sup3;</td><td>14.281</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        In R2-T1 the largest change of the median residual between neighbouring 0.25&nbsp;&deg;C bands was
+        from &minus;0.02 to +0.15&nbsp;N between the bands starting at 33.75 and 34.00&nbsp;&deg;C.
+      </p>
+      <p>
+        The cross-validation bands lie along one warm-up, so they test a model within its own trial. The table below gives
+        the z-axis rms error in N of each trial's model applied to the other trials on R2.
+      </p>
+      <div class="table-scroll">
+        <table class="table is-fullwidth is-narrow">
+          <thead><tr><th>model from</th><th>on R2-T1</th><th>on R2-T2</th><th>on R2-T3</th></tr></thead>
+          <tbody>
+            <tr><td>R2-T1</td><td>&ndash;</td><td>0.45</td><td>3.44</td></tr>
+            <tr><td>R2-T2</td><td>0.47</td><td>&ndash;</td><td>3.14</td></tr>
+            <tr><td>R2-T3</td><td>3.59</td><td>3.17</td><td>&ndash;</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section hero is-light">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">8. Comparison of the trials on R2</h2>
       <p>
         The raw readings of the three trials on R2 were compared as in section 5. Over 90&nbsp;min the raw z-axis reading
         changed by &minus;38.59&nbsp;N in R2-T1, &minus;48.65&nbsp;N in R2-T2 and &minus;50.45&nbsp;N in R2-T3.
@@ -433,8 +542,11 @@
         </table>
       </div>
       <p>
-        Torque differences were at most 0.02&nbsp;N&nbsp;m. The table below gives the z-axis differences with the first
-        5&nbsp;min of each trial removed.
+        Torque differences were at most 0.02&nbsp;N&nbsp;m. Between 19.5 and 21.5&nbsp;&deg;C, which R2-T1 crossed in its
+        first 5&nbsp;min, the z-axis difference R2-T2&nbsp;&minus;&nbsp;R2-T1 was &minus;0.26 to +0.04&nbsp;N and
+        R2-T3&nbsp;&minus;&nbsp;R2-T1 was +3.05 to +3.25&nbsp;N. Between 15.25 and 17.75&nbsp;&deg;C, crossed by R2-T2 in its
+        first 5&nbsp;min, R2-T3&nbsp;&minus;&nbsp;R2-T2 went from +3.84 to +3.22&nbsp;N. The table below gives the z-axis
+        differences with the first 5&nbsp;min of each trial removed, with the columns of section 5.
       </p>
       <div class="table-scroll">
         <table class="table is-fullwidth is-narrow">
@@ -447,18 +559,14 @@
         </table>
       </div>
       <p>
-        The same cross-validation selected the exponential on R2-T2, 0.19&nbsp;N rms (cubic 0.22&nbsp;N, quadratic
-        0.29&nbsp;N), and the cubic on R2-T3, 0.24&nbsp;N rms (quadratic 0.39&nbsp;N, exponential 0.63&nbsp;N). Applied to
-        the other trials on R2, the R2-T1 model left 0.45&nbsp;N rms on R2-T2 and 3.44&nbsp;N rms on R2-T3, the R2-T2 model
-        0.47&nbsp;N rms on R2-T1 and 3.14&nbsp;N rms on R2-T3, and the R2-T3 model 3.59&nbsp;N rms on R2-T1 and
-        3.17&nbsp;N rms on R2-T2.
+        The first bands start at 21.50, 21.50 and 17.75&nbsp;&deg;C.
       </p>
     </div>
   </section>
 
-  <section class="section hero is-light">
+  <section class="section">
     <div class="container is-max-desktop content">
-      <h2 class="title is-3">8. Comparison of the two robots</h2>
+      <h2 class="title is-3">9. Comparison of the two robots</h2>
       <p>
         The figure at the top of the page shows the raw z-axis reading of each trial minus its value at 22&nbsp;&deg;C.
         The trials on R2 reached 22&nbsp;&deg;C after 6.7, 16.3 and 19.9&nbsp;min, and the trials on R1 after 19.8 to
@@ -485,7 +593,7 @@
     </div>
   </section>
 
-  <section class="section" id="BibTeX">
+  <section class="section hero is-light" id="BibTeX">
     <div class="container is-max-desktop content">
       <div class="bibtex-header">
         <h2 class="title">BibTeX</h2>

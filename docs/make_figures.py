@@ -24,7 +24,7 @@
 """
 The figures of the project page (docs/static/figures/fig*.png) from the trial folders: figures 1 to 4 from the first
 robot's trials, figures 5 to 7 when a second robot's trials are given with --other, figure 8 when there are at least two
-of those.
+of those, figure 9 its cross-validation.
 
 usage: make_figures.py T1_DIR T2_DIR [T3_DIR ...] [--other R2_T1_DIR ...]
        (the first robot's trials in order, then --other and a second robot's trials)
@@ -45,7 +45,10 @@ import calibrate_temperature as cal  # noqa: E402
 import compare_raw_sessions as cmp  # noqa: E402
 
 OUT = HERE / "static" / "figures"
-BLUE, ORANGE, GREEN, GREY, INK = "#2a78d6", "#eb6834", "#1baf7a", "#9a9993", "#0b0b0b"
+GREEN, PURPLE, GREY, INK = "#1baf7a", "#8e5bd0", "#9a9993", "#0b0b0b"
+# one hue per robot in every figure, one shade per trial; the models use green, purple, grey and ink
+ROBOT_COLORS = {"R1": ("#7f1d1d", "#dc2626", "#f59a9a"), "R2": ("#12356b", "#2a78d6", "#8dbdf0")}
+PAIR_STYLES = ("o-", "s--", "^:")
 plt.rcParams.update({
     "font.size": 10, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
     "grid.color": "#e8e7e3", "grid.linewidth": 0.8, "axes.edgecolor": "#8a8984", "axes.labelcolor": INK,
@@ -63,14 +66,14 @@ def fz_index(d, raw=False):
     return [cal.AXES[i] for i in (d["raw_axes"] if raw else d["axes"])].index("Fz")
 
 
-def fig_temperatures(a, name="fig1_temperatures.png"):
+def fig_temperatures(a, name="fig1_temperatures.png", robot="R1"):
     aux = np.genfromtxt(a / "drift_aux.csv", delimiter=",", names=True)
     aux = aux[np.isfinite(aux["tool_c"])]  # held readings are NaN (mask_stalls.py)
     t = (aux["wall"] - aux["wall"][0]) / 60.0
     fig, ax = plt.subplots(figsize=(6.4, 3.2))
     for i in range(6):  # 30 s trailing mean, as in the analysis (the thermometers step in 0.0625-0.25 °C)
         ax.plot(t, cal.trailing_mean(aux["wall"], aux[f"j{i}_c"]), color=GREY, lw=1)
-    ax.plot(t, cal.trailing_mean(aux["wall"], aux["tool_c"]), color=INK, lw=2, label="tool flange")
+    ax.plot(t, cal.trailing_mean(aux["wall"], aux["tool_c"]), color=ROBOT_COLORS[robot][1], lw=2, label="tool flange")
     ax.plot([], [], color=GREY, lw=1, label="joints")
     ax.set_xlabel("time (min)")
     ax.set_ylabel("temperature (°C)")
@@ -81,7 +84,7 @@ def fig_temperatures(a, name="fig1_temperatures.png"):
 MODEL_NAMES = {"linear_T": "linear", "lag_T": "lag", "exp_T": "exponential", "poly2_T": "quadratic", "poly3_T": "cubic"}
 
 
-def fig_force_vs_temperature(d, c, name="fig2_force_vs_temperature.png"):
+def fig_force_vs_temperature(d, c, name="fig2_force_vs_temperature.png", robot="R1"):
     """Raw Fz against the tool-flange temperature, with the model selected for the raw reading."""
     z = fz_index(d, raw=True)
     model = c["raw"]["selected"]
@@ -91,7 +94,7 @@ def fig_force_vs_temperature(d, c, name="fig2_force_vs_temperature.png"):
     p = cal.predict(model, d, fitted, names, with_intercept=True)[:, names.index("Fz")]
     o = np.argsort(d["T"])
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
-    ax.plot(d["T"], d["R"][:, z], ".", color=BLUE, ms=2, alpha=0.5, label="measured")
+    ax.plot(d["T"], d["R"][:, z], ".", color=ROBOT_COLORS[robot][1], ms=2, alpha=0.5, label="measured")
     ax.plot(d["T"][o], p[o], color=INK, lw=1.5, label=f"{MODEL_NAMES.get(model, model)} fit")
     ax.set_xlabel("tool-flange temperature (°C)")
     ax.set_ylabel("raw $F_z$ (N)")
@@ -100,12 +103,12 @@ def fig_force_vs_temperature(d, c, name="fig2_force_vs_temperature.png"):
     save(fig, name)
 
 
-def fig_crossval(c):
+def fig_crossval(c, name="fig3_crossvalidation.png"):
     """Cross-validation error of the raw-reading models per held-out temperature band."""
     bands = c["cross_validation"]["folds_tool_c"]
     cv = c["raw"]["cross_validation"]
     models = [("linear_T", "linear", GREY), ("exp_T", "exponential", GREEN), ("poly2_T", "quadratic", INK),
-              ("poly3_T", "cubic", ORANGE)]
+              ("poly3_T", "cubic", PURPLE)]
     x = np.arange(len(bands))
     w = 0.2
     fig, ax = plt.subplots(figsize=(6.4, 3.2))
@@ -117,7 +120,7 @@ def fig_crossval(c):
     ax.set_ylim(0, 1.25 * max(max(cv[m]["fold_rms"]["Fz"]) for m, _, _ in models))
     ax.legend(ncol=4, loc="upper center")
     ax.grid(axis="x", visible=False)
-    save(fig, "fig3_crossvalidation.png")
+    save(fig, name)
 
 
 def band_difference(a, b, skip_min):
@@ -132,16 +135,10 @@ def band_difference(a, b, skip_min):
     return 0.5 * (edges[:-1] + edges[1:])[ok], (mb - ma)[ok, z]
 
 
-TRIAL_COLORS = (BLUE, ORANGE, GREEN, "#eda100", "#e87ba4", "#008300")
-PAIR_COLORS = (INK, GREY, "#8e5bd0", "#b3466b", "#4f6f2f", "#2f6f6f")  # distinct from the trials' colours
-
-R2_COLORS = (INK, "#8e5bd0", GREY)
-R2_PAIR_COLORS = ("#b3466b", "#4f6f2f", "#2f6f6f")
-
-
-def fig_trials(runs, robot="R1", colors=TRIAL_COLORS, pair_colors=PAIR_COLORS, name="fig4_trials.png"):
+def fig_trials(runs, robot="R1", name="fig4_trials.png"):
     """Left: raw Fz of every trial against temperature. Right: the difference of every pair at equal temperature,
     each trial's first 5 min removed."""
+    colors = ROBOT_COLORS[robot]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 3.4), gridspec_kw={"wspace": 0.3})
     for k, d in enumerate(runs):
         z = fz_index(d, raw=True)
@@ -155,7 +152,7 @@ def fig_trials(runs, robot="R1", colors=TRIAL_COLORS, pair_colors=PAIR_COLORS, n
     for i in range(len(runs)):
         for j in range(i + 1, len(runs)):
             t, dz = band_difference(runs[i], runs[j], 5.0)
-            ax2.plot(t, dz, "o-", color=pair_colors[k % len(pair_colors)], ms=3, lw=1,
+            ax2.plot(t, dz, PAIR_STYLES[k % 3], color=colors[k % 3], ms=3, lw=1,
                      label=f"{robot}-T{j + 1} − {robot}-T{i + 1}")
             k += 1
     ax2.set_xlabel("tool-flange temperature (°C)")
@@ -181,7 +178,7 @@ def fig_robots(trials, ref_c=22.0):
 
 
 def main(dirs: list[Path], other: list[Path] | None = None) -> None:
-    """dirs: the trials of the first robot, in order (figures 1-4); other: trials of a second robot (figures 5-8)."""
+    """dirs: the trials of the first robot, in order (figures 1-4); other: trials of a second robot (figures 5-9)."""
     import yaml
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -192,15 +189,16 @@ def main(dirs: list[Path], other: list[Path] | None = None) -> None:
     fig_crossval(c)
     fig_trials(runs)
     if other:
-        trials = [(f"R1-T{k + 1}", d, TRIAL_COLORS[k % 6], ".") for k, d in enumerate(runs)]
+        trials = [(f"R1-T{k + 1}", d, ROBOT_COLORS["R1"][k % 3], ".") for k, d in enumerate(runs)]
         runs2 = [cal.load_run(d) for d in other]
-        trials += [(f"R2-T{k + 1}", d, R2_COLORS[k % 3], ".") for k, d in enumerate(runs2)]
+        trials += [(f"R2-T{k + 1}", d, ROBOT_COLORS["R2"][k % 3], ".") for k, d in enumerate(runs2)]
         fig_robots(trials)
         c2 = yaml.safe_load((other[0] / "temperature_calibration.yaml").read_text())
-        fig_temperatures(other[0], "fig6_r2_temperatures.png")
-        fig_force_vs_temperature(runs2[0], c2, "fig7_r2_force_vs_temperature.png")
+        fig_temperatures(other[0], "fig6_r2_temperatures.png", "R2")
+        fig_force_vs_temperature(runs2[0], c2, "fig7_r2_force_vs_temperature.png", "R2")
+        fig_crossval(c2, "fig9_r2_crossvalidation.png")
         if len(runs2) > 1:
-            fig_trials(runs2, "R2", R2_COLORS, R2_PAIR_COLORS, "fig8_r2_trials.png")
+            fig_trials(runs2, "R2", "fig8_r2_trials.png")
 
 
 if __name__ == "__main__":

@@ -29,7 +29,7 @@ docs/numbers.yaml (and printed):
                raw reading over the run (10 s medians), 10-min windows (flange dT/dt, raw Fz dF/dt, their ratio,
                median joint spread), the compensated wrench as a linear function of the raw reading (residual,
                1 Hz noise, compensated Fz per raw Fz, raw-to-compensated force map), slope and change of raw Fz
-               between 22 and 30.75 C
+               between 22 and 30.75 C; the model selection of the raw reading (calibrate_temperature.py)
   per robot    every pair of trials at equal temperature (0.25 C bands, at least 20 samples per trial and band):
                all data, and with each trial's first 5 min removed (range, median, deviations, linear trend);
                each trial's selected model applied to the robot's other trials (rms error)
@@ -108,9 +108,39 @@ def trial(run_dir: Path) -> dict:
     out["ref_22_3075"] = {"slope": r(np.polyfit(T[sw], R[sw, z], 1)[0], 2),
                           "change": r(np.median(R[s1, z]) - np.median(R[s0, z]), 2)}
     out["_d"] = d
-    cy = run_dir / "temperature_calibration.yaml"  # only the first trial of a day has one
+    cy = run_dir / "temperature_calibration.yaml"  # calibrate_temperature.py (analyze.sh runs it on the first trial of a day)
     out["_cal"] = yaml.safe_load(cy.read_text()) if cy.is_file() else None
     return out
+
+
+def model_summary(c: dict, d: dict) -> dict:
+    """The raw-reading model selection of one trial: cross-validation per model, the selected model, its residual."""
+    raw, names = c["raw"], [cal.AXES[i] for i in d["raw_axes"]]
+    cv, sel = raw["cross_validation"], raw["selected"]
+    m = raw["candidates"][sel]
+    folds = c["cross_validation"]["folds_tool_c"]
+    T, t = d["T"], d["t_min"]
+    band = np.clip(np.digitize(T, np.linspace(T.min(), T.max(), len(folds) + 1)) - 1, 0, len(folds) - 1)
+    res = d["R"][:, names.index("Fz")] - model_prediction(c, d)
+    first = T < T[0] + 1.0
+    e = np.arange(np.floor(T.min() / BAND) * BAND, T.max() + BAND, BAND)
+    med, _, _ = cmp.binned(T, res[:, None], e)
+    ok = np.flatnonzero(np.isfinite(med[:, 0]))
+    step = np.diff(med[ok, 0])
+    k = int(np.argmax(np.abs(step)))
+    return {
+        "bands_tool_c": [[r(a, 1), r(b, 1)] for a, b in folds],
+        "samples_per_band": [int(n) for n in np.bincount(band, minlength=len(folds))],
+        "fz_rms_per_band": {k2: [r(x, 2) for x in v["fold_rms"]["Fz"]] + [r(v["rms"]["Fz"], 2)] for k2, v in cv.items()},
+        "lag_tau_min": r(raw["candidates"]["lag_T"]["theta"], 2),
+        "selected": sel, "theta": m["theta"], "t_ref_c": c["model"]["t_ref_c"],
+        "fz_coefficients": m["coefficients"]["Fz"], "fz_intercept": m["intercepts"]["Fz"],
+        "fit_rms": r(m["rms"]["Fz"], 2), "cv_rms_xy": [r(cv[sel]["rms"][a], 2) for a in ("Fx", "Fy")],
+        "residual_first_1c": {"median": r(np.median(res[first]), 2), "min": r(res[first].min(), 2),
+                              "max": r(res[first].max(), 2), "until_min": r(t[first][-1], 1)},
+        "residual_largest_step": {"from_band": r(e[ok[k]], 2), "to_band": r(e[ok[k + 1]], 2),
+                                  "from": r(med[ok[k], 0], 2), "to": r(med[ok[k + 1], 0], 2)},
+    }
 
 
 def band_diff(a, b, skip_min):
@@ -143,14 +173,19 @@ def pair(a, b) -> dict:
     return out
 
 
-def model_on(cal_yaml: dict, d: dict) -> float:
-    """The calibration run's selected raw model (absolute) applied to another run: Fz rms error."""
+def model_prediction(cal_yaml: dict, d: dict) -> np.ndarray:
+    """The calibration run's selected raw model (absolute), evaluated on a run: Fz."""
     raw = cal_yaml["raw"]
     m = raw["candidates"][raw["selected"]]
     names = [cal.AXES[i] for i in d["raw_axes"] if cal.AXES[i] in m["coefficients"]]
     fitted = {"theta": m["theta"], "coef": {a: [m["intercepts"][a], *m["coefficients"][a]] for a in names}}
     dd = dict(d, T_ref=float(cal_yaml["model"]["t_ref_c"]))
-    p = cal.predict(raw["selected"], dd, fitted, names, with_intercept=True)[:, names.index("Fz")]
+    return cal.predict(raw["selected"], dd, fitted, names, with_intercept=True)[:, names.index("Fz")]
+
+
+def model_on(cal_yaml: dict, d: dict) -> float:
+    """model_prediction's Fz rms error on a run."""
+    p = model_prediction(cal_yaml, d)
     z = [cal.AXES[i] for i in d["raw_axes"]].index("Fz")
     return float(np.sqrt(np.mean((d["R"][:, z] - p) ** 2)))
 
@@ -161,7 +196,7 @@ def robot(label: str, dirs: list[Path]) -> dict:
     for k, tr in enumerate(trials):
         c = tr["_cal"]
         out["trials"][f"{label}-T{k + 1}"] = {key: v for key, v in tr.items() if not key.startswith("_")} | (
-            {"selected_raw_model": c["raw"]["selected"], "t_ref_c": c["model"]["t_ref_c"]} if c else {})
+            {"model_selection": model_summary(c, tr["_d"])} if c else {})
     for i in range(len(trials)):
         for j in range(i + 1, len(trials)):
             out["pairs"][f"{label}-T{j + 1} - {label}-T{i + 1}"] = pair(trials[i]["_d"], trials[j]["_d"])

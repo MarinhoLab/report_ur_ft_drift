@@ -93,8 +93,82 @@ R1:
       ref_22_3075:
         slope: -4.78
         change: -42.07
-      selected_raw_model: poly2_T
-      t_ref_c: 15.025
+      model_selection:
+        bands_tool_c:
+        - - 15.0
+          - 18.2
+        - - 18.2
+          - 21.4
+        - - 21.4
+          - 24.6
+        - - 24.6
+          - 27.8
+        - - 27.8
+          - 31.0
+        samples_per_band:
+        - 671
+        - 743
+        - 904
+        - 1210
+        - 1872
+        fz_rms_per_band:
+          linear_T:
+          - 4.19
+          - 0.7
+          - 1.97
+          - 1.46
+          - 3.58
+          - 2.8
+          lag_T:
+          - 4.19
+          - 0.7
+          - 1.97
+          - 1.46
+          - 3.58
+          - 2.8
+          exp_T:
+          - 0.83
+          - 0.4
+          - 0.17
+          - 0.14
+          - 0.98
+          - 0.67
+          poly2_T:
+          - 0.53
+          - 0.23
+          - 0.17
+          - 0.12
+          - 0.28
+          - 0.28
+          poly3_T:
+          - 0.47
+          - 0.14
+          - 0.22
+          - 0.19
+          - 0.61
+          - 0.42
+        lag_tau_min: 0.25
+        selected: poly2_T
+        theta: null
+        t_ref_c: 15.025
+        fz_coefficients:
+        - -6.477616
+        - 0.071172
+        fz_intercept: 24921.00434
+        fit_rms: 0.18
+        cv_rms_xy:
+        - 0.09
+        - 0.09
+        residual_first_1c:
+          median: -0.4
+          min: -1.05
+          max: 0.18
+          until_min: 3.1
+        residual_largest_step:
+          from_band: 17.5
+          to_band: 17.75
+          from: 0.21
+          to: -0.17
     R1-T2:
       run: '20261214_142102'
       minutes: 89.98
@@ -188,6 +262,82 @@ R1:
       ref_22_3075:
         slope: -4.68
         change: -41.22
+      model_selection:
+        bands_tool_c:
+        - - 16.0
+          - 19.2
+        - - 19.2
+          - 22.4
+        - - 22.4
+          - 25.6
+        - - 25.6
+          - 28.8
+        - - 28.8
+          - 32.1
+        samples_per_band:
+        - 556
+        - 751
+        - 905
+        - 1226
+        - 1962
+        fz_rms_per_band:
+          linear_T:
+          - 3.6
+          - 0.61
+          - 1.66
+          - 1.43
+          - 3.26
+          - 2.49
+          lag_T:
+          - 3.6
+          - 0.62
+          - 1.67
+          - 1.44
+          - 3.3
+          - 2.5
+          exp_T:
+          - 1.26
+          - 0.41
+          - 0.23
+          - 0.16
+          - 0.91
+          - 0.71
+          poly2_T:
+          - 1.11
+          - 0.28
+          - 0.12
+          - 0.2
+          - 0.65
+          - 0.55
+          poly3_T:
+          - 0.94
+          - 0.19
+          - 0.25
+          - 0.19
+          - 1.07
+          - 0.73
+        lag_tau_min: 0.67
+        selected: poly2_T
+        theta: null
+        t_ref_c: 16.0
+        fz_coefficients:
+        - -6.088456
+        - 0.065385
+        fz_intercept: 24915.77297
+        fit_rms: 0.32
+        cv_rms_xy:
+        - 0.08
+        - 0.07
+        residual_first_1c:
+          median: -1.3
+          min: -3.73
+          max: -0.08
+          until_min: 1.6
+        residual_largest_step:
+          from_band: 16.0
+          to_band: 16.5
+          from: -3.14
+          to: -1.19
     R1-T3:
       run: '20261215_092212'
       minutes: 89.98
@@ -281,8 +431,82 @@ R1:
       ref_22_3075:
         slope: -4.72
         change: -41.45
-      selected_raw_model: poly2_T
-      t_ref_c: 16.8125
+      model_selection:
+        bands_tool_c:
+        - - 16.8
+          - 19.8
+        - - 19.8
+          - 22.8
+        - - 22.8
+          - 25.9
+        - - 25.9
+          - 28.9
+        - - 28.9
+          - 31.9
+        samples_per_band:
+        - 676
+        - 729
+        - 893
+        - 1202
+        - 1900
+        fz_rms_per_band:
+          linear_T:
+          - 3.77
+          - 0.76
+          - 1.62
+          - 1.23
+          - 3.06
+          - 2.43
+          lag_T:
+          - 3.77
+          - 0.76
+          - 1.62
+          - 1.23
+          - 3.06
+          - 2.43
+          exp_T:
+          - 0.52
+          - 0.21
+          - 0.21
+          - 0.15
+          - 0.29
+          - 0.28
+          poly2_T:
+          - 0.25
+          - 0.12
+          - 0.12
+          - 0.12
+          - 0.16
+          - 0.16
+          poly3_T:
+          - 0.26
+          - 0.13
+          - 0.12
+          - 0.16
+          - 0.17
+          - 0.17
+        lag_tau_min: 0.25
+        selected: poly2_T
+        theta: null
+        t_ref_c: 16.8125
+        fz_coefficients:
+        - -6.079084
+        - 0.068945
+        fz_intercept: 24910.27235
+        fit_rms: 0.14
+        cv_rms_xy:
+        - 0.12
+        - 0.08
+        residual_first_1c:
+          median: 0.06
+          min: -0.6
+          max: 0.36
+          until_min: 4.0
+        residual_largest_step:
+          from_band: 17.5
+          to_band: 17.75
+          from: 0.03
+          to: -0.36
   pairs:
     R1-T2 - R1-T1:
       all:
@@ -1116,6 +1340,8 @@ R1:
   models_across_trials:
     R1-T1 model on R1-T2: 2.93
     R1-T1 model on R1-T3: 1.79
+    R1-T2 model on R1-T1: 2.76
+    R1-T2 model on R1-T3: 1.14
     R1-T3 model on R1-T1: 1.68
     R1-T3 model on R1-T2: 1.18
 R2:
@@ -1213,8 +1439,83 @@ R2:
       ref_22_3075:
         slope: -2.68
         change: -23.69
-      selected_raw_model: poly3_T
-      t_ref_c: 19.4375
+      model_selection:
+        bands_tool_c:
+        - - 19.4
+          - 22.4
+        - - 22.4
+          - 25.3
+        - - 25.3
+          - 28.2
+        - - 28.2
+          - 31.2
+        - - 31.2
+          - 34.1
+        samples_per_band:
+        - 467
+        - 576
+        - 762
+        - 1122
+        - 2473
+        fz_rms_per_band:
+          linear_T:
+          - 1.68
+          - 0.26
+          - 0.68
+          - 0.67
+          - 1.38
+          - 1.13
+          lag_T:
+          - 1.68
+          - 0.26
+          - 0.68
+          - 0.67
+          - 1.38
+          - 1.13
+          exp_T:
+          - 0.6
+          - 0.17
+          - 0.15
+          - 0.22
+          - 0.31
+          - 0.3
+          poly2_T:
+          - 0.32
+          - 0.17
+          - 0.13
+          - 0.15
+          - 0.26
+          - 0.22
+          poly3_T:
+          - 0.13
+          - 0.12
+          - 0.13
+          - 0.13
+          - 0.14
+          - 0.13
+        lag_tau_min: 0.25
+        selected: poly3_T
+        theta: null
+        t_ref_c: 19.4375
+        fz_coefficients:
+        - -3.006508
+        - 0.012068
+        - 0.000833
+        fz_intercept: 18720.07523
+        fit_rms: 0.13
+        cv_rms_xy:
+        - 0.15
+        - 0.23
+        residual_first_1c:
+          median: -0.02
+          min: -0.35
+          max: 0.24
+          until_min: 2.5
+        residual_largest_step:
+          from_band: 33.75
+          to_band: 34.0
+          from: -0.02
+          to: 0.15
     R2-T2:
       run: '20261216_103002'
       minutes: 89.98
@@ -1308,8 +1609,81 @@ R2:
       ref_22_3075:
         slope: -2.62
         change: -23.14
-      selected_raw_model: exp_T
-      t_ref_c: 15.26562
+      model_selection:
+        bands_tool_c:
+        - - 15.3
+          - 18.9
+        - - 18.9
+          - 22.5
+        - - 22.5
+          - 26.2
+        - - 26.2
+          - 29.8
+        - - 29.8
+          - 33.5
+        samples_per_band:
+        - 470
+        - 607
+        - 786
+        - 1165
+        - 2365
+        fz_rms_per_band:
+          linear_T:
+          - 2.1
+          - 0.29
+          - 0.84
+          - 0.85
+          - 1.77
+          - 1.42
+          lag_T:
+          - 2.09
+          - 0.29
+          - 0.84
+          - 0.85
+          - 1.77
+          - 1.42
+          exp_T:
+          - 0.29
+          - 0.19
+          - 0.18
+          - 0.17
+          - 0.19
+          - 0.19
+          poly2_T:
+          - 0.46
+          - 0.17
+          - 0.18
+          - 0.16
+          - 0.35
+          - 0.29
+          poly3_T:
+          - 0.22
+          - 0.14
+          - 0.14
+          - 0.14
+          - 0.27
+          - 0.22
+        lag_tau_min: 0.28
+        selected: exp_T
+        theta: -0.02
+        t_ref_c: 15.26562
+        fz_coefficients:
+        - -3.267415
+        fz_intercept: 18732.90422
+        fit_rms: 0.18
+        cv_rms_xy:
+        - 0.09
+        - 0.23
+        residual_first_1c:
+          median: -0.46
+          min: -0.87
+          max: 0.06
+          until_min: 1.6
+        residual_largest_step:
+          from_band: 15.25
+          to_band: 15.75
+          from: -0.75
+          to: -0.3
     R2-T3:
       run: '20261217_090332'
       minutes: 89.98
@@ -1403,8 +1777,83 @@ R2:
       ref_22_3075:
         slope: -2.65
         change: -23.35
-      selected_raw_model: poly3_T
-      t_ref_c: 14.28125
+      model_selection:
+        bands_tool_c:
+        - - 14.3
+          - 18.0
+        - - 18.0
+          - 21.7
+        - - 21.7
+          - 25.4
+        - - 25.4
+          - 29.1
+        - - 29.1
+          - 32.8
+        samples_per_band:
+        - 507
+        - 627
+        - 799
+        - 1167
+        - 2300
+        fz_rms_per_band:
+          linear_T:
+          - 2.1
+          - 0.28
+          - 0.81
+          - 0.86
+          - 1.82
+          - 1.45
+          lag_T:
+          - 2.1
+          - 0.28
+          - 0.81
+          - 0.86
+          - 1.82
+          - 1.45
+          exp_T:
+          - 0.42
+          - 0.23
+          - 0.19
+          - 0.15
+          - 0.92
+          - 0.63
+          poly2_T:
+          - 0.61
+          - 0.19
+          - 0.2
+          - 0.16
+          - 0.49
+          - 0.39
+          poly3_T:
+          - 0.58
+          - 0.19
+          - 0.15
+          - 0.15
+          - 0.17
+          - 0.24
+        lag_tau_min: 0.25
+        selected: poly3_T
+        theta: null
+        t_ref_c: 14.28125
+        fz_coefficients:
+        - -3.017893
+        - -0.005951
+        - 0.001093
+        fz_intercept: 18738.83814
+        fit_rms: 0.16
+        cv_rms_xy:
+        - 0.1
+        - 0.07
+        residual_first_1c:
+          median: -0.16
+          min: -0.53
+          max: 0.36
+          until_min: 1.8
+        residual_largest_step:
+          from_band: 16.75
+          to_band: 17.0
+          from: 0.2
+          to: -0.12
   pairs:
     R2-T2 - R2-T1:
       all:

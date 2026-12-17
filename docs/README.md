@@ -17,7 +17,9 @@ not as a local file: the browser blocks its CSS and figures then.
 - The code of report_ur_ft_drift (everything outside `docs/`) is LGPL v3 or later.
 
 The numbers quoted on the page that the analysis does not print itself are computed by
-`make_numbers.py` and written to `numbers.yaml`, with the same arguments as `make_figures.py`.
+`make_numbers.py` and written to `numbers.yaml`, with the same arguments as `make_figures.py`. Every trial needs a
+`temperature_calibration.yaml`. The analysis writes it for the first trial of a day, and
+`analysis/report_ur_ft_drift/calibrate_temperature.py RUN_DIR` writes it for a later one.
 
 The figures in `static/figures/` are made by `make_figures.py` from the trial
-folders: `python3 docs/make_figures.py T1_DIR T2_DIR [T3_DIR ...] [--other R2_T1_DIR ...]` (the first robot's trials in order, then `--other` and a second robot's trials for figures 5 to 8).
+folders: `python3 docs/make_figures.py T1_DIR T2_DIR [T3_DIR ...] [--other R2_T1_DIR ...]` (the first robot's trials in order, then `--other` and a second robot's trials for figures 5 to 9).
