@@ -87,8 +87,8 @@
           <div class="content has-text-justified">
             <p>
               The raw reading of the flange force/torque sensor and the tool-flange and joint temperatures were recorded
-              at rest in 90-min trials on two UR3e arms, R1 with a payload and R2 without. Three trials were run on
-              each arm. In R1-T1 the tool-flange temperature rose from 15.03 to 31.03&nbsp;&deg;C and the raw z-axis
+              at rest in 90-min trials on two UR3e arms, R1 with a payload and R2 without. Three trials were run on R1,
+              on two days, and three on R2, on three days, with nothing changed on R2 between them. In R1-T1 the tool-flange temperature rose from 15.03 to 31.03&nbsp;&deg;C and the raw z-axis
               force changed by &minus;84.3&nbsp;N, at &minus;5.95&nbsp;N per &deg;C in the first 10&nbsp;min and
               &minus;4.23&nbsp;N per &deg;C in the last 10&nbsp;min. Within each trial on R1, a quadratic in temperature
               had the lowest blocked 5-fold cross-validation error over temperature bands, 0.28, 0.55 and 0.16&nbsp;N rms.
@@ -204,7 +204,8 @@
       </div>
       <p>
         Tool-flange temperatures are 30&nbsp;s trailing means. Joint temperatures are the coldest and warmest of the six
-        joints in the first and last sample of the recording.
+        joints in the first and last sample of the recording. Nothing was changed on R2 between its trials, and the z-axis of
+        its sensor was aligned with gravity.
       </p>
       <p>
         When the data stream stalls, the recorder writes the last received values again. These held values were replaced
@@ -212,8 +213,9 @@
         10&nbsp;ms or all six channels repeated the previous sample. A 1&nbsp;Hz sample was treated as held when its
         temperatures were older than 0.15&nbsp;s, when all six channels of a wrench repeated the previous sample, or when
         the 20&nbsp;Hz stream was held at that time. All six trials were checked. R2-T2 had 95 held samples of 108001 at
-        20&nbsp;Hz and 7 of 5400 at 1&nbsp;Hz, from three stalls of up to 1.9&nbsp;s at minutes 24.5, 24.7 and 30.6 and a
-        0.8&nbsp;s pause of the recorder at minute 34.4. The other five trials had none.
+        20&nbsp;Hz and 7 of 5400 at 1&nbsp;Hz, from three stalls of 1.60, 0.85 and 2.35&nbsp;s at minutes 24.5, 24.7 and
+        30.6 and a 0.77&nbsp;s pause of the recorder at minute 34.4. The cause of the stalls is not known. The other five
+        trials had none.
       </p>
       <p>
         The compensated wrench reported by the controller (<code>actual_TCP_force</code>) was recorded and analysed in
@@ -523,8 +525,9 @@
     <div class="container is-max-desktop content">
       <h2 class="title is-3">8. Comparison of the trials on R2</h2>
       <p>
-        The raw readings of the three trials on R2 were compared as in section 5. Over 90&nbsp;min the raw z-axis reading
-        changed by &minus;38.59&nbsp;N in R2-T1, &minus;48.65&nbsp;N in R2-T2 and &minus;50.45&nbsp;N in R2-T3.
+        R2-T2 and R2-T3 repeated R2-T1 on the two following days, with nothing changed on the robot. Over 90&nbsp;min the
+        raw reading changed by +2.13&nbsp;N (x), +3.60&nbsp;N (y) and &minus;48.65&nbsp;N (z) in R2-T2, and by
+        +2.16&nbsp;N (x), +3.70&nbsp;N (y) and &minus;50.45&nbsp;N (z) in R2-T3. The pairs were compared as in section 5.
       </p>
       <figure class="fig">
         <img src="static/figures/fig8_r2_trials.png" alt="Raw Fz of the three R2 trials against temperature, and the differences between pairs" loading="lazy">
@@ -559,7 +562,9 @@
         </table>
       </div>
       <p>
-        The first bands start at 21.50, 21.50 and 17.75&nbsp;&deg;C.
+        The first band is 21.50 to 21.75&nbsp;&deg;C for the two pairs with R2-T1 and 17.75 to 18.00&nbsp;&deg;C for the
+        third. The slopes of the three trials (section 9) were within 0.06&nbsp;N per &deg;C of each other, so R2-T3 differed
+        from the other two mainly by an offset. Its cause was not identified.
       </p>
     </div>
   </section>
@@ -593,7 +598,18 @@
     </div>
   </section>
 
-  <section class="section hero is-light" id="BibTeX">
+  <section class="section hero is-light" id="acknowledgements">
+    <div class="container is-max-desktop content">
+      <h2 class="title is-3">Acknowledgements</h2>
+      <div class="content has-text-justified">
+        <p>
+          Many thanks to Dr Frederico Fernandes Afonso Silva for help running the experiment on the second UR3e (R2).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="BibTeX">
     <div class="container is-max-desktop content">
       <div class="bibtex-header">
         <h2 class="title">BibTeX</h2>

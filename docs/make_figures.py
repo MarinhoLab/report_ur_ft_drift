@@ -28,6 +28,7 @@ of those, figure 9 its cross-validation.
 
 usage: make_figures.py T1_DIR T2_DIR [T3_DIR ...] [--other R2_T1_DIR ...]
        (the first robot's trials in order, then --other and a second robot's trials)
+       make_figures.py --other R2_T1_DIR ...   (figures 6 to 9 only; figure 5 needs both robots' trials)
 """
 
 import sys
@@ -183,16 +184,18 @@ def main(dirs: list[Path], other: list[Path] | None = None) -> None:
 
     OUT.mkdir(parents=True, exist_ok=True)
     runs = [cal.load_run(d) for d in dirs]
-    c = yaml.safe_load((dirs[0] / "temperature_calibration.yaml").read_text())
-    fig_temperatures(dirs[0])
-    fig_force_vs_temperature(runs[0], c)
-    fig_crossval(c)
-    fig_trials(runs)
+    if runs:
+        c = yaml.safe_load((dirs[0] / "temperature_calibration.yaml").read_text())
+        fig_temperatures(dirs[0])
+        fig_force_vs_temperature(runs[0], c)
+        fig_crossval(c)
+        fig_trials(runs)
     if other:
         trials = [(f"R1-T{k + 1}", d, ROBOT_COLORS["R1"][k % 3], ".") for k, d in enumerate(runs)]
         runs2 = [cal.load_run(d) for d in other]
         trials += [(f"R2-T{k + 1}", d, ROBOT_COLORS["R2"][k % 3], ".") for k, d in enumerate(runs2)]
-        fig_robots(trials)
+        if runs:
+            fig_robots(trials)
         c2 = yaml.safe_load((other[0] / "temperature_calibration.yaml").read_text())
         fig_temperatures(other[0], "fig6_r2_temperatures.png", "R2")
         fig_force_vs_temperature(runs2[0], c2, "fig7_r2_force_vs_temperature.png", "R2")
@@ -208,6 +211,6 @@ if __name__ == "__main__":
         first, other = args[:k], args[k + 1:]
     else:
         first, other = args, []
-    if len(first) < 2:
+    if len(first) < 2 and not (other and not first):
         sys.exit(__doc__)
     main([Path(a) for a in first], [Path(a) for a in other])

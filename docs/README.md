@@ -23,3 +23,5 @@ The numbers quoted on the page that the analysis does not print itself are compu
 
 The figures in `static/figures/` are made by `make_figures.py` from the trial
 folders: `python3 docs/make_figures.py T1_DIR T2_DIR [T3_DIR ...] [--other R2_T1_DIR ...]` (the first robot's trials in order, then `--other` and a second robot's trials for figures 5 to 9).
+With only `--other R2_T1_DIR ...`, both scripts update the second robot's part alone: the first robot's numbers are kept
+from `numbers.yaml`, and figures 1 to 5 are left as they are.
